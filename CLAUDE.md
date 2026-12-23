@@ -21,13 +21,18 @@ Medieval fantasy tower defense game. One self-contained page, no build step, no 
 
 - Special towers in `T`: `trap` (Trapper, traps live in `G.tr`, not saved), `pull` (Grapnel, each foe is immune for 8 s after a pull, bosses move half as far), `aura` (War Drums, call `auras(G)` after anything that changes towers or range).
 
+- `PATHS`: two permanent paths per tower, picked when going from level 3 to 4 (`upgrade(G, t, p)`, stored as `t.p` = 0 or 1). `stat()` applies the numbers and exposes the path as `s.q`. Level 4+ towers from old saves have no path and may pick one free with `choose()`. `V(default, A, B)` in `tower()` switches art by path.
+- Stuns give 4 s of immunity afterwards, so nothing can be locked in place.
+
 ## Balance targets
-- Mixed bot with store: Easy wins comfortably, Normal wins narrowly (2 lives left at wave 40), Hard loses at the wave 40 boss.
-- `full` bot (all ten towers, with store) should land close to mixed: Normal won with 5 lives left, Hard lost at the wave 40 boss.
+- `sim.js` store runs try path A, path B and a mix of both. Targets apply to all three.
+- Mixed bot with store: Easy wins comfortably, Normal wins (8 to 15 lives left at wave 40), Hard loses at the wave 40 boss.
+- `full` bot (all ten towers, with store) should land close to mixed: Normal won with 6 to 10 lives left, Hard lost at the wave 40 boss.
 - Archers-only should lose Normal at the wave 40 boss. Archers grow 1.64x damage per level (`up` in `T`), other towers 1.72x.
+- Enemy health gets an extra 1% per wave past 20 to offset the paths.
 
 ## Not yet tested
 - Real phone hardware (only a 390x700 browser window).
 
 ## Ideas
-- More maps, a tower-choice tech tree, per-house boss abilities, music.
+- More maps, per-house boss abilities, music.
