@@ -1,0 +1,15 @@
+const fs=require('fs');const src=fs.readFileSync(__dirname+'/index.html','utf8').split('/*CORE*/')[1].split('/*END*/')[0];
+eval(src+`;
+function cover(x,y,r){let n=0;for(let d=0;d<PLEN;d+=8){const p=at(d);if(Math.hypot(p[0]-x*C-20,p[1]-y*C-20)<r)n++}for(let d=0;d<FLY.l;d+=8){const p=at(d,1);if(Math.hypot(p[0]-x*C-20,p[1]-y*C-20)<r)n+=1.2}return n}
+function run(diff,plan,skill){const G=newGame(diff),hist=[];
+ const spot=k=>{let b=null,v=-1;for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(canPut(G,x,y)){const c=cover(x,y,T[k].rng);if(c>v){v=c;b=[x,y]}}return b};
+ let i=0;const spend=()=>{for(let g=0;g<60;g++){
+   for(const p of skill?['sun','dmg','rate','dmg','rate','rng','dmg','rate']:[]){if((p=='sun'?!P(G,'sun'):P(G,p)<PERK[p].max)){if(!buy(G,p))break}}
+   const want=plan[i%plan.length];const k=want=='sun'&&!P(G,'sun')?'storm':want;
+   const up=G.tw.filter(t=>t.lv<MAXLV).sort((a,b)=>upCost(a)-upCost(b))[0];
+   if(up&&G.tw.length>=4+G.wave*.35){if(!upgrade(G,up))return}else{if(G.gold<T[k].cost)return;const s=spot(k);if(!s)return;build(G,k,...s);i++}}};
+ spend();while(G.wave<60&&!G.over){send(G);let n=0;while(busy(G)&&!G.over&&n++<60*400)step(G,1/60);if(n>=24000)throw 'stuck';spend();hist.push(G.lives);G.fx=[]}
+ return {w:G.wave,at40:hist[39]||0,h:[10,20,30,40].map(n=>hist[n-1]??'-').join('/'),tw:G.tw.length,score:G.score}}
+const plans={mixed:['dart','stone','frost','gale','ember','storm','sun'],dart:['dart'],stormy:['dart','storm','frost','storm','sun'],stone:['stone'],ember:['dart','ember'],gale:['gale'],frost:['frost']};
+for(const d in DIFF)for(const p in plans)for(const s of [0,1]){const r=run(d,plans[p],s);console.log(d,p,s?'store':'nostore','died/end',r.w,'lives@10/20/30/40',r.h,'towers',r.tw,r.score)}
+`);
