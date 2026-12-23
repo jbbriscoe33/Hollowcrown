@@ -27,7 +27,7 @@ button:disabled{opacity:.45;cursor:default}
 #bar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
 #bar button{padding:2px 0 4px;display:grid;justify-items:center;font-size:13px;line-height:1.1;border:2px solid transparent}
 #bar button[aria-pressed=true]{border-color:var(--sand);background:#6b2623}
-#bar canvas{width:38px;height:38px}
+#bar canvas{width:38px;height:38px}#bar small{display:none}
 #info{height:62px;display:flex;align-items:center;gap:8px;font-size:14px}
 #info p{margin:0;flex:1}#info b{font-size:15px}#info small{font-size:13px;color:var(--soft);display:block}
 #info button{font-size:13px;line-height:1.15;flex:none;max-width:92px}
@@ -36,7 +36,7 @@ button:disabled{opacity:.45;cursor:default}
 #app{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 300px}
 #hud{grid-column:1/-1;justify-content:flex-start;gap:28px;font-size:21px}
 #dock{align-content:start;gap:14px;padding:16px;border-radius:12px;margin:0 16px 16px 0}
-#bar{grid-template-columns:repeat(3,minmax(0,1fr))}#bar canvas{width:54px;height:54px}
+#bar{grid-template-columns:repeat(3,minmax(0,1fr))}#bar canvas{width:54px;height:54px}#bar small{display:block;font-size:13px;color:var(--soft)}
 #info{height:auto;min-height:150px;flex-wrap:wrap;align-content:start;font-size:15px}#info p{flex:1 0 100%}#info button{max-width:none;flex:1}
 #ctl{grid-template-columns:1fr 1fr 1fr}#ctl .go{grid-column:1/-1;min-height:58px}}
 </style>
@@ -74,12 +74,12 @@ const BLOCK=new Set();
 for(const s of SEG){for(let d=0;d<=s.l;d+=C)BLOCK.add(Math.floor((s.a[0]+(s.b[0]-s.a[0])*d/s.l)/C)+','+Math.floor((s.a[1]+(s.b[1]-s.a[1])*d/s.l)/C))}
 const TREES=[[0,0],[10,0],[4,0],[10,7],[0,5],[6,0],[0,12],[10,12],[0,6]];
 for(const t of TREES)BLOCK.add(t+'');
-// air/gnd = damage multiplier; el = element
+// air/gnd = damage multiplier; el = element; up = damage growth per level (default 1.72)
 const T={
- dart:{n:'Archers',cost:50,dmg:9.5,rate:.55,rng:98,el:'',air:1,gnd:1,d:'Quick arrows at anything.'},
- stone:{n:'Catapult',cost:90,dmg:34,rate:1.5,rng:92,el:'earth',air:0,gnd:1,splash:42,d:'Splash damage. Ground only.'},
+ dart:{n:'Archers',cost:50,dmg:9.5,up:1.64,rate:.55,rng:98,el:'',air:1,gnd:1,d:'Quick arrows at anything.'},
+ stone:{n:'Catapult',cost:90,dmg:37,rate:1.5,rng:92,el:'earth',air:0,gnd:1,splash:42,d:'Splash damage. Ground only.'},
  ember:{n:'Pyre',cost:110,dmg:17,rate:.95,rng:80,el:'fire',air:1,gnd:1,splash:22,burn:1.5,d:'Sets foes alight. Short range.'},
- frost:{n:'Winterstone',cost:80,dmg:11,rate:1.1,rng:88,el:'frost',air:1,gnd:1,splash:30,slow:.35,d:'Slows everything it hits.'},
+ frost:{n:'Winterstone',cost:80,dmg:12.5,rate:1.1,rng:88,el:'frost',air:1,gnd:1,splash:30,slow:.35,d:'Slows everything it hits.'},
  gale:{n:'Ballista',cost:100,dmg:22,rate:.8,rng:130,el:'',air:2.4,gnd:.4,d:'Long range. Shreds flyers.'},
  storm:{n:'Storm Spire',cost:200,dmg:42,rate:1.25,rng:100,el:'storm',air:1,gnd:1,chain:4,d:'Lightning jumps between 4 foes.'},
  sun:{n:'Dragon',cost:320,dmg:120,rate:0,rng:108,el:'',air:1,gnd:1,beam:1,d:'Its breath burns hotter the longer it holds.'}};
@@ -110,7 +110,7 @@ const PERK={
 function newGame(diff){return{diff,gold:DIFF[diff].g,lives:20,sparks:0,wave:0,score:0,perk:{},tw:[],cr:[],sh:[],q:[],fx:[],t:0,id:1,over:0,won:0,open:[]}}
 const P=(G,k)=>G.perk[k]||0;
 const rank=t=>Math.min(10,Math.floor(Math.sqrt(t.xp/6)));
-function stat(G,t){const b=T[t.k],l=t.lv-1;return{dmg:b.dmg*Math.pow(1.72,l)*(1+.05*rank(t))*(1+.08*P(G,'dmg')),rate:b.rate/(1+.06*P(G,'rate')),rng:b.rng*(1+.06*l)*(1+.05*P(G,'rng')),slow:b.slow?b.slow+.06*l:0,chain:b.chain?b.chain+l:0,splash:b.splash?b.splash*(1+.07*l):0}}
+function stat(G,t){const b=T[t.k],l=t.lv-1;return{dmg:b.dmg*Math.pow(b.up||1.72,l)*(1+.05*rank(t))*(1+.08*P(G,'dmg')),rate:b.rate/(1+.06*P(G,'rate')),rng:b.rng*(1+.06*l)*(1+.05*P(G,'rng')),slow:b.slow?b.slow+.06*l:0,chain:b.chain?b.chain+l:0,splash:b.splash?b.splash*(1+.07*l):0}}
 const upCost=t=>Math.round(T[t.k].cost*[.9,1.5,2.5,4][t.lv-1]/5)*5;
 const fresh=(G,t)=>t.w==G.wave&&!busy(G);
 const busy=G=>G.cr.length>0||G.q.length>0;
@@ -261,6 +261,12 @@ function shot(p){cx.save();cx.translate(p.x,p.y);cx.rotate(p.a||0);
   if(p.k=='frost')poly(cx,'#d5f5ff',8,0,0,4,-7,0,0,-4);
   if(p.k=='gale'){cx.fillStyle='#5b3b25';cx.fillRect(-13,-1.6,20,3.2);poly(cx,'#e2e6e9',5,-4.5,14,0,5,4.5);poly(cx,'#a92a24',-13,-4,-7,0,-13,4)}cx.restore()}
 function ring(x,y,r,ok){cx.beginPath();cx.arc(x,y,r,0,TAU);cx.fillStyle=ok?'#ffffff26':'#ff4b3e33';cx.fill();cx.strokeStyle='#1b1a1d66';cx.lineWidth=4;cx.stroke();cx.strokeStyle=ok?'#fff':'#ff4b3e';cx.lineWidth=2;cx.setLineDash([7,5]);cx.stroke();cx.setLineDash([])}
+function fitTower(k,x,y,lv,a,kick){cx.save();cx.translate(x,y+14);cx.scale(.86,.86);tower(cx,k,0,-14,lv,a,kick,clock);cx.restore()}
+/* level dots and rank on one plate, drawn after all towers so nothing covers it */
+function plate(t){const r=rank(t),x=t.x*C+20,y=t.y*C+34.5,pw=t.lv*5+3,rw=r?(r>9?12:8):0,l=x-(pw+rw)/2;
+  cx.fillStyle='#1b1a1de6';cx.beginPath();cx.roundRect(l,y-4,pw+rw,8,3);cx.fill();
+  for(let i=0;i<t.lv;i++)circ(cx,l+4+i*5,y,1.8,'#ffd76a');
+  if(r){cx.fillStyle='#fff';cx.font='800 9px "Alegreya Sans",sans-serif';cx.textAlign='center';cx.fillText(r,l+pw+rw/2-1,y+2.8)}}
 let scale=1;
 function draw(){cx.setTransform(1,0,0,1,0,0);cx.drawImage(land,0,0,cv.width,cv.height);const j=shake>0&&!calm?shake*8:0;cx.setTransform(scale,0,0,scale,(Math.random()-.5)*j*scale,(Math.random()-.5)*j*scale);
   if(pick)for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(canPut(G,x,y)){cx.strokeStyle='#1b1a1d33';cx.lineWidth=1;cx.strokeRect(x*C+3.5,y*C+3.5,C-7,C-7)}
@@ -268,10 +274,9 @@ function draw(){cx.setTransform(1,0,0,1,0,0);cx.drawImage(land,0,0,cv.width,cv.h
   shrine();
   if(sel)ring(sel.x*C+20,sel.y*C+20,stat(G,sel).rng,1);
   const all=[...G.tw.map(t=>({y:t.y*C+30,t})),...G.cr.filter(c=>!c.fly).map(c=>({y:c.y+8,c}))].sort((a,b)=>a.y-b.y);
-  for(const o of all)if(o.c)creep(o.c);else{const t=o.t,x=t.x*C+20,y=t.y*C+20;tower(cx,t.k,x,y,t.lv,t.ang,t.kick,clock);
-    for(let i=0;i<t.lv;i++){circ(cx,x-(t.lv-1)*3.2+i*6.4,y+15,2.7,'#1b1a1d');circ(cx,x-(t.lv-1)*3.2+i*6.4,y+15,1.9,'#ffd76a')}
-    if(rank(t)){poly(cx,'#1b1a1d',x+10,y-19,x+17,y-15,x+10,y-11);cx.fillStyle='#1b1a1d';cx.fillRect(x+9,y-23,10,12);cx.fillStyle='#e3c583';cx.font='800 9px "Alegreya Sans",sans-serif';cx.textAlign='center';cx.fillText(rank(t),x+14,y-13.5)}
+  for(const o of all)if(o.c)creep(o.c);else{const t=o.t,x=t.x*C+20,y=t.y*C+20;fitTower(t.k,x,y,t.lv,t.ang,t.kick);
     if(t.on&&!t.on.dead){const h=t.heat||0;cx.lineCap='round';for(const[w,f]of[[4+h*6,'#ffb23e66'],[1.5+h*3,'#fff6c9']]){cx.strokeStyle=f;cx.lineWidth=w;cx.beginPath();cx.moveTo(x,y-13);cx.lineTo(t.on.x,t.on.y-(t.on.fly?18:0));cx.stroke()}}}
+  for(const t of G.tw)plate(t);
   for(const c of G.cr)if(c.fly)creep(c);
   for(const p of G.sh)shot(p);
   for(const p of parts){const k=p.t/p.m;cx.globalAlpha=Math.max(0,k);
@@ -281,7 +286,7 @@ function draw(){cx.setTransform(1,0,0,1,0,0);cx.drawImage(land,0,0,cv.width,cv.h
     else circ(cx,p.x,p.y,3.5*k,p.f)}
   cx.globalAlpha=1;
   if(!calm){cx.fillStyle='#ffffffcc';for(const f of FLK){const y=(f[1]+clock*22*f[2])%H;cx.globalAlpha=Math.max(0,.95-y/H*1.5);cx.beginPath();cx.arc((f[0]+Math.sin(clock*.8+f[1])*14+W)%W,y,f[2],0,TAU);cx.fill()}cx.globalAlpha=1}
-  if(pick&&hover){const ok=canPut(G,...hover)&&G.gold>=T[pick].cost,x=hover[0]*C+20,y=hover[1]*C+20;ring(x,y,stat(G,{k:pick,lv:1,xp:0}).rng,ok);cx.globalAlpha=.75;tower(cx,pick,x,y,1,-1.57,0,clock);cx.globalAlpha=1}
+  if(pick&&hover){const ok=canPut(G,...hover)&&G.gold>=T[pick].cost,x=hover[0]*C+20,y=hover[1]*C+20;ring(x,y,stat(G,{k:pick,lv:1,xp:0}).rng,ok);cx.globalAlpha=.75;fitTower(pick,x,y,1,-1.57,0);cx.globalAlpha=1}
   if(msgT>0){cx.globalAlpha=Math.min(1,msgT*2);cx.font='800 34px "Grenze Gotisch",Georgia,serif';cx.textAlign='center';cx.lineWidth=6;cx.lineJoin='round';cx.strokeStyle='#1b1a1d';cx.strokeText(msg,W/2,H*.31);cx.fillStyle='#f4ead6';cx.fillText(msg,W/2,H*.31);cx.globalAlpha=1}}
 const say=(s,t=1.6)=>{msg=s;msgT=t};
 function events(){for(const f of G.fx){
@@ -317,7 +322,7 @@ $('ov').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.da
   else if(a=='menu'){if(playing&&!busy(G)&&!G.over)keep();playing=false;menu()}
   else if(a=='close'){hide();ui()}
   else if(a=='auto'){auto=!auto;shop()}else if(a=='mute'){mute=!mute;store.set('mute',mute);shop()}};
-$('bar').innerHTML=KEYS.map(k=>`<button data-k="${k}" aria-label="${T[k].n} tower, ${T[k].cost} gold"><canvas width="114" height="114"></canvas><span></span></button>`).join('');
+$('bar').innerHTML=KEYS.map(k=>`<button data-k="${k}" aria-label="${T[k].n} tower, ${T[k].cost} gold"><canvas width="114" height="114"></canvas><small>${T[k].n}</small><span></span></button>`).join('');
 for(const b of $('bar').children){const c=b.firstChild.getContext('2d');c.scale(2.15,2.15);tower(c,b.dataset.k,26,35,1,-.7,0,.4);
   b.onclick=()=>{const k=b.dataset.k;if(k=='sun'&&!P(G,'sun')){shop();return}pick=pick==k?null:k;sel=null;ui()}}
 function info(){const I=$('info');

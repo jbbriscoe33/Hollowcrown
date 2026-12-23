@@ -20,7 +20,7 @@ Medieval fantasy tower defense game. One self-contained page, no build step, no 
 
 ## Balance targets
 - Mixed bot with store: Easy wins comfortably, Normal wins narrowly (2 lives left at wave 40), Hard loses at the wave 40 boss.
-- Known issue: Archers-only also beats Normal, with 13 lives left, so Archers are probably too strong.
+- Archers-only should lose Normal at the wave 40 boss. Archers grow 1.64x damage per level (`up` in `T`), other towers 1.72x.
 
 ## Not yet tested
 - Real phone hardware (only a 390x700 browser window).
