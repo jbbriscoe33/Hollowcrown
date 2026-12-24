@@ -24,6 +24,7 @@ Dark fantasy tower defense game. One self-contained page, no build step, no depe
   - `SKY`/`HOURS` set the light from the last digit of the wave number. Days are silver moonlight, 7 to 9 are dusk and night, and waves ending in 0 (bosses) get the red `blood` palette. `flash` is distant lightning, off with reduced motion.
   - `back` slightly darkens the static scenery (`scenery()`) so the fight stands out. Keep magic props outside the build cells so they are not mistaken for towers. Every palette must stay easy to read on a phone.
   - Scene is drawn in HDR, then `finish()` adds contact shadows, bloom and grading. Anything with glow (`E`, `glow`, `lamp`, hit flash) blows out to white easily, so check it at night too.
+  - Brightness: the user has asked for brighter four times. The lift is the `pow(..., .78)` in both `FC` (`finish()`) and `fin()` (detail 0); keep the two alike. Mean screen brightness of the field is about 130 of 255 by day and 114 on boss waves. Do not go darker. Raise saturation and contrast along with any lift or it turns milky, and keep blue out of `blood` or the snow turns pink.
   - `RIV` river, `HUTS` village, `LANT` lanterns, `life()` moving scenery. All outside the build cells except lanterns, which stand on road corners.
   - `project()` turns board pixels into screen pixels, `pickAt()` goes the other way. Shaders are `FI` (models) and `FT` (terrain, road, range ring, build grid).
 - Script 3: `draw3()` puts health bars, level plates and text on a flat canvas over the 3D one. The older flat view (`paintLand`, `shrine`, `tower`, `creep`, `shot`), sound, input, menus, saving. The flat view is the fallback without WebGL2 or after a lost GPU context, and an option in Decrees, so new towers and enemies need art in both views.
@@ -53,6 +54,7 @@ Dark fantasy tower defense game. One self-contained page, no build step, no depe
 
 ## Workflow
 - The user wants finished changes merged to `main`.
+- Players use https://raw.githack.com/jbbriscoe33/Hollowcrown/main/index.html. It can serve an old copy until it is requested a few times, so after merging fetch it until it matches `index.html`.
 
 ## Balance targets
 - `sim.js` store runs try path A, path B and a mix of both. Targets apply to all three.
