@@ -1,6 +1,6 @@
 # Hollowcrown
 
-Medieval fantasy tower defense game. One self-contained page, no build step, no dependencies except Google Fonts.
+Dark fantasy tower defense game. One self-contained page, no build step, no dependencies except Google Fonts.
 
 - Play: open `index.html` in a browser.
 - Balance check: `node sim.js` (Node 18+). It plays full games with a simple bot and prints how far each tower mix gets.
@@ -12,6 +12,7 @@ Medieval fantasy tower defense game. One self-contained page, no build step, no 
   - `step(G, dt)` advances the game at a fixed 1/60 s. `G.fx` is the event queue the renderer drains.
 - Script 2: `View3`, the 3D view. Plain WebGL2, no library. It only reads game state.
   - One board cell = 1 unit, x right, z down the board, y up. Models are built every frame from primitives with `b(shape, x,y,z, sx,sy,sz, color, ry,rx,rz)` and `push/tr/ry/pop`, then drawn instanced: `model()` towers, `foe()` enemies, `castle()`, `scenery()` (static, built once), `effects()`.
+  - Tone is grim: ash, bone, iron, dried blood, dead trees, ruins. `dim()` drains and darkens every unlit model color except the house and blood colors in `LIVID`, so write colors brighter than you want them. Props: `skull`, `bones`, `stone`, `pike`, `cage`, `gallows`, `raven`, `skeleton`.
   - Surface textures come from the color: `MAT` maps hex colors to stone, wood, metal, leaves, rock or roof tiles, drawn in `FI`. A color not listed is plain.
   - `SKY`/`HOURS` set the time of day from the last digit of the wave number (night for waves ending in 9 and 0, so bosses come at night).
   - Scene is drawn in HDR, then `finish()` adds contact shadows, bloom and grading. Anything with glow (`E`, `glow`, `lamp`, hit flash) blows out to white easily, so check it at night too.
@@ -21,7 +22,7 @@ Medieval fantasy tower defense game. One self-contained page, no build step, no 
   - `pace()` steps down on slow devices: `View3.detail()` 2, 1, then lower resolution. Detail 0 (no post effects or grass) comes after the first resolution drop.
 
 ## Conventions
-- Internal keys (`dart`, `stone`, `ember`, `frost`, `gale`, `storm`, `snare`, `hook`, `drum`, `sun`; `grub`, `skit`...) differ from display names (Archers, Catapult, ... Dragon). Saves use the keys, so rename only the `n:` labels.
+- Internal keys (`dart`, `stone`, `ember`, `frost`, `gale`, `storm`, `snare`, `hook`, `drum`, `sun`, `grave`, `rot`, `blood`, `crow`; `grub`, `skit`...) differ from display names (Archers, Catapult, ... Dragon). Saves use the keys, so rename only the `n:` labels.
 - Saves live in localStorage under `wildspark.save`, `wildspark.best`, `wildspark.mute`, `wildspark.flat` (the game's first name). Changing the prefix wipes saves.
 - Fire and Frost beat each other, Storm and Earth beat each other: 1.5x damage. Same element: 0.6x.
 - `window.claude.hot` code only matters when hosted as a Claude artifact. It is safe elsewhere.
@@ -29,13 +30,16 @@ Medieval fantasy tower defense game. One self-contained page, no build step, no 
 
 - Special towers in `T`: `trap` (Trapper, traps live in `G.tr`, not saved), `pull` (Grapnel, each foe is immune for 8 s after a pull, bosses move half as far), `aura` (War Drums, call `auras(G)` after anything that changes towers or range).
 
+- Death towers: `grave` (Charnel House: `reap()` raises the dead as thralls in `G.th`, `thralls()` walks them back up the road; a foe is held 2.5 s at most, then immune 6 s; bosses are never held), `rot` (Plague Cauldron: `rot()` stacks to 5, share of max health, blocks healing), `blood` (Blood Altar: drains all in range, `t.so` counts nearby deaths and is saved), `crow` (Gibbet: `far`, whole map range). Thralls and rot are not saved.
+- Damage that ticks every frame must not set `c.hit`, or the foe stays white.
+- Keys: 1 to 9 and 0 pick the first ten towers, Q W E R the last four.
 - `PATHS`: two permanent paths per tower, picked when going from level 3 to 4 (`upgrade(G, t, p)`, stored as `t.p` = 0 or 1). `stat()` applies the numbers and exposes the path as `s.q`. Level 4+ towers from old saves have no path and may pick one free with `choose()`. `V(default, A, B)` in `tower()` switches art by path.
 - Stuns give 4 s of immunity afterwards, so nothing can be locked in place.
 
 ## Balance targets
 - `sim.js` store runs try path A, path B and a mix of both. Targets apply to all three.
 - Mixed bot with store: Easy wins comfortably, Normal wins (8 to 15 lives left at wave 40), Hard loses at the wave 40 boss.
-- `full` bot (all ten towers, with store) should land close to mixed: Normal won with 6 to 10 lives left, Hard lost at the wave 40 boss.
+- `full` bot (all fourteen towers, with store) should land close to mixed: Normal won with 5 to 10 lives left, Hard lost at the wave 40 boss.
 - Archers-only should lose Normal at the wave 40 boss. Archers grow 1.64x damage per level (`up` in `T`), other towers 1.72x.
 - Enemy health gets an extra 1% per wave past 20 to offset the paths.
 
