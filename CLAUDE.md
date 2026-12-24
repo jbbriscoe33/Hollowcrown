@@ -12,9 +12,13 @@ Medieval fantasy tower defense game. One self-contained page, no build step, no 
   - `step(G, dt)` advances the game at a fixed 1/60 s. `G.fx` is the event queue the renderer drains.
 - Script 2: `View3`, the 3D view. Plain WebGL2, no library. It only reads game state.
   - One board cell = 1 unit, x right, z down the board, y up. Models are built every frame from primitives with `b(shape, x,y,z, sx,sy,sz, color, ry,rx,rz)` and `push/tr/ry/pop`, then drawn instanced: `model()` towers, `foe()` enemies, `castle()`, `scenery()` (static, built once), `effects()`.
+  - Surface textures come from the color: `MAT` maps hex colors to stone, wood, metal, leaves, rock or roof tiles, drawn in `FI`. A color not listed is plain.
+  - `SKY`/`HOURS` set the time of day from the last digit of the wave number (night for waves ending in 9 and 0, so bosses come at night).
+  - Scene is drawn in HDR, then `finish()` adds contact shadows, bloom and grading. Anything with glow (`E`, `glow`, `lamp`, hit flash) blows out to white easily, so check it at night too.
+  - `RIV` river, `HUTS` village, `LANT` lanterns, `life()` moving scenery. All outside the build cells except lanterns, which stand on road corners.
   - `project()` turns board pixels into screen pixels, `pickAt()` goes the other way. Shaders are `FI` (models) and `FT` (terrain, road, range ring, build grid).
 - Script 3: `draw3()` puts health bars, level plates and text on a flat canvas over the 3D one. The older flat view (`paintLand`, `shrine`, `tower`, `creep`, `shot`), sound, input, menus, saving. The flat view is the fallback without WebGL2 or after a lost GPU context, and an option in Decrees, so new towers and enemies need art in both views.
-  - `pace()` lowers the 3D resolution on slow devices.
+  - `pace()` steps down on slow devices: `View3.detail()` 2, 1, then lower resolution. Detail 0 (no post effects or grass) comes after the first resolution drop.
 
 ## Conventions
 - Internal keys (`dart`, `stone`, `ember`, `frost`, `gale`, `storm`, `snare`, `hook`, `drum`, `sun`; `grub`, `skit`...) differ from display names (Archers, Catapult, ... Dragon). Saves use the keys, so rename only the `n:` labels.
