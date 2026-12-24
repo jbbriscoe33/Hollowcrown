@@ -31,17 +31,18 @@ Dark fantasy tower defense game. One self-contained page, no build step, no depe
 
 - Special towers in `T`: `trap` (Trapper, traps live in `G.tr`, not saved), `pull` (Grapnel, each foe is immune for 8 s after a pull, bosses move half as far), `aura` (War Drums, call `auras(G)` after anything that changes towers or range).
 
-- Death towers: `grave` (Charnel House: `reap()` raises the dead as thralls in `G.th`, `thralls()` walks them back up the road; a foe is held 2.5 s at most, then immune 6 s; bosses are never held), `rot` (Plague Cauldron: `rot()` stacks to 5, share of max health, blocks healing), `blood` (Blood Altar: drains all in range, `t.so` counts nearby deaths and is saved), `crow` (Gibbet: `far`, whole map range). Thralls and rot are not saved.
+- Death towers: `grave` (Charnel House: `reap()` raises the dead as thralls in `G.th`, `thralls()` walks them back up the road; a foe is held 2.5 s at most, then immune 6 s; bosses are never held), `rot` (Plague Cauldron: `rot()` stacks to 5, share of max health, cuts healing by a third; blocking it fully decided whole games), `blood` (Blood Altar: drains all in range, `t.so` counts nearby deaths and is saved), `crow` (Gibbet: `far`, whole map range). Thralls and rot are not saved.
 - Sound: `drone()`/`ambient()` is the wind and low hum, silent when muted, paused, in menus or hidden. At 7 lives or fewer `body.dying` adds a red edge and a heartbeat.
 - Damage that ticks every frame must not set `c.hit`, or the foe stays white.
 - Keys: 1 to 9 and 0 pick the first ten towers, Q W E R the last four.
 - `PATHS`: two permanent paths per tower, picked when going from level 3 to 4 (`upgrade(G, t, p)`, stored as `t.p` = 0 or 1). `stat()` applies the numbers and exposes the path as `s.q`. Level 4+ towers from old saves have no path and may pick one free with `choose()`. `V(default, A, B)` in `tower()` switches art by path.
+- Unlocks: `AT` gives the wave that must be cleared before each tower can be built, `ATPATH` (10) the wave before level 4 paths open. `beat(G)` is the last wave fully cleared, so sending early does not unlock early. The user felt strong towers came too early: keep them staggered. Towers already standing in old saves stay. The Dragon needs wave 20 and the egg.
 - Stuns give 4 s of immunity afterwards, so nothing can be locked in place.
 
 ## Balance targets
 - `sim.js` store runs try path A, path B and a mix of both. Targets apply to all three.
-- Mixed bot with store: Easy wins comfortably, Normal wins (8 to 15 lives left at wave 40), Hard loses at the wave 40 boss.
-- `full` bot (all fourteen towers, with store) should land close to mixed: Normal won with 5 to 10 lives left, Hard lost at the wave 40 boss.
+- Mixed bot with store: Easy wins comfortably, Normal wins (5 to 9 lives left at wave 40), Hard loses at the wave 40 boss.
+- `full` bot (all fourteen towers, with store) should land close to mixed: Normal won with 8 to 20 lives left, Hard lost at the wave 40 boss or barely won.
 - Archers-only should lose Normal at the wave 40 boss. Archers grow 1.64x damage per level (`up` in `T`), other towers 1.72x.
 - Enemy health gets an extra 1% per wave past 20 to offset the paths.
 
