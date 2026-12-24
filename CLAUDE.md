@@ -12,9 +12,10 @@ Dark fantasy tower defense game. One self-contained page, no build step, no depe
   - `step(G, dt)` advances the game at a fixed 1/60 s. `G.fx` is the event queue the renderer drains.
 - Script 2: `View3`, the 3D view. Plain WebGL2, no library. It only reads game state.
   - One board cell = 1 unit, x right, z down the board, y up. Models are built every frame from primitives with `b(shape, x,y,z, sx,sy,sz, color, ry,rx,rz)` and `push/tr/ry/pop`, then drawn instanced: `model()` towers, `foe()` enemies, `castle()`, `scenery()` (static, built once), `effects()`.
-  - Tone is grim: ash, bone, iron, dried blood, dead trees, ruins. `dim()` drains and darkens every unlit model color except the house and blood colors in `LIVID`, so write colors brighter than you want them. Props: `skull`, `bones`, `stone`, `pike`, `cage`, `gallows`, `raven`, `skeleton`.
+  - Tone is grim: ash, bone, iron, dried blood, dead trees, ruins. `dim()` drains and darkens every unlit model color except the house and blood colors in `LIVID`, so write colors brighter than you want them. Props: `skull`, `bones`, `stone`, `pike`, `cage`, `gallows`, `shroud`, `impaled`, `ribs`, `raven`, `skeleton`.
   - Surface textures come from the color: `MAT` maps hex colors to stone, wood, metal, leaves, rock or roof tiles, drawn in `FI`. A color not listed is plain.
-  - `SKY`/`HOURS` set the time of day from the last digit of the wave number (night for waves ending in 9 and 0, so bosses come at night).
+  - `SKY`/`HOURS` set the light from the last digit of the wave number. Days are sunless, 7 to 9 are dusk and night, and waves ending in 0 (bosses) get the red `blood` palette. `flash` is distant lightning, off with reduced motion.
+  - `back` darkens the static scenery (`scenery()`) below towers and foes, so the fight stands out. The user wants the theme very dark: darken the world, not the plates, bars, eyes or element colors.
   - Scene is drawn in HDR, then `finish()` adds contact shadows, bloom and grading. Anything with glow (`E`, `glow`, `lamp`, hit flash) blows out to white easily, so check it at night too.
   - `RIV` river, `HUTS` village, `LANT` lanterns, `life()` moving scenery. All outside the build cells except lanterns, which stand on road corners.
   - `project()` turns board pixels into screen pixels, `pickAt()` goes the other way. Shaders are `FI` (models) and `FT` (terrain, road, range ring, build grid).
@@ -31,6 +32,7 @@ Dark fantasy tower defense game. One self-contained page, no build step, no depe
 - Special towers in `T`: `trap` (Trapper, traps live in `G.tr`, not saved), `pull` (Grapnel, each foe is immune for 8 s after a pull, bosses move half as far), `aura` (War Drums, call `auras(G)` after anything that changes towers or range).
 
 - Death towers: `grave` (Charnel House: `reap()` raises the dead as thralls in `G.th`, `thralls()` walks them back up the road; a foe is held 2.5 s at most, then immune 6 s; bosses are never held), `rot` (Plague Cauldron: `rot()` stacks to 5, share of max health, blocks healing), `blood` (Blood Altar: drains all in range, `t.so` counts nearby deaths and is saved), `crow` (Gibbet: `far`, whole map range). Thralls and rot are not saved.
+- Sound: `drone()`/`ambient()` is the wind and low hum, silent when muted, paused, in menus or hidden. At 7 lives or fewer `body.dying` adds a red edge and a heartbeat.
 - Damage that ticks every frame must not set `c.hit`, or the foe stays white.
 - Keys: 1 to 9 and 0 pick the first ten towers, Q W E R the last four.
 - `PATHS`: two permanent paths per tower, picked when going from level 3 to 4 (`upgrade(G, t, p)`, stored as `t.p` = 0 or 1). `stat()` applies the numbers and exposes the path as `s.q`. Level 4+ towers from old saves have no path and may pick one free with `choose()`. `V(default, A, B)` in `tower()` switches art by path.
