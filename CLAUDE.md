@@ -10,11 +10,15 @@ Medieval fantasy tower defense game. One self-contained page, no build step, no 
 - Script 1, between `/*CORE*/` and `/*END*/`: game rules only, no DOM. `sim.js` extracts this block, so keep both markers and keep the block DOM-free.
   - `WP` path waypoints (grid cells), `TREES` blocked cells, `T` towers, `K` enemies, `CYC` wave order, `DIFF` difficulties, `PERK` store items, `waveInfo(n)` wave scaling.
   - `step(G, dt)` advances the game at a fixed 1/60 s. `G.fx` is the event queue the renderer drains.
-- Script 2: canvas drawing (`paintLand`, `shrine`, `tower`, `creep`, `shot`), sound, input, menus, saving.
+- Script 2: `View3`, the 3D view. Plain WebGL2, no library. It only reads game state.
+  - One board cell = 1 unit, x right, z down the board, y up. Models are built every frame from primitives with `b(shape, x,y,z, sx,sy,sz, color, ry,rx,rz)` and `push/tr/ry/pop`, then drawn instanced: `model()` towers, `foe()` enemies, `castle()`, `scenery()` (static, built once), `effects()`.
+  - `project()` turns board pixels into screen pixels, `pickAt()` goes the other way. Shaders are `FI` (models) and `FT` (terrain, road, range ring, build grid).
+- Script 3: `draw3()` puts health bars, level plates and text on a flat canvas over the 3D one. The older flat view (`paintLand`, `shrine`, `tower`, `creep`, `shot`), sound, input, menus, saving. The flat view is the fallback without WebGL2 or after a lost GPU context, and an option in Decrees, so new towers and enemies need art in both views.
+  - `pace()` lowers the 3D resolution on slow devices.
 
 ## Conventions
 - Internal keys (`dart`, `stone`, `ember`, `frost`, `gale`, `storm`, `snare`, `hook`, `drum`, `sun`; `grub`, `skit`...) differ from display names (Archers, Catapult, ... Dragon). Saves use the keys, so rename only the `n:` labels.
-- Saves live in localStorage under `wildspark.save`, `wildspark.best`, `wildspark.mute` (the game's first name). Changing the prefix wipes saves.
+- Saves live in localStorage under `wildspark.save`, `wildspark.best`, `wildspark.mute`, `wildspark.flat` (the game's first name). Changing the prefix wipes saves.
 - Fire and Frost beat each other, Storm and Earth beat each other: 1.5x damage. Same element: 0.6x.
 - `window.claude.hot` code only matters when hosted as a Claude artifact. It is safe elsewhere.
 - Names, houses, sigils and art are original. Keep them that way: nothing taken from Game of Thrones or other franchises.
@@ -32,7 +36,7 @@ Medieval fantasy tower defense game. One self-contained page, no build step, no 
 - Enemy health gets an extra 1% per wave past 20 to offset the paths.
 
 ## Not yet tested
-- Real phone hardware (only a 390x700 browser window).
+- Real phone hardware (only phone-sized browser windows). 3D frame rate on real GPUs is unmeasured: tests ran in software rendering.
 
 ## Ideas
 - More maps, per-house boss abilities, music.
