@@ -36,7 +36,7 @@ Dark fantasy tower defense game. One self-contained page, no build step, no depe
 - Damage that ticks every frame must not set `c.hit`, or the foe stays white.
 - Keys: 1 to 9 and 0 pick the first ten towers, Q W E R the last four.
 - `PATHS`: two permanent paths per tower, picked when going from level 3 to 4 (`upgrade(G, t, p)`, stored as `t.p` = 0 or 1). `stat()` applies the numbers and exposes the path as `s.q`. Level 4+ towers from old saves have no path and may pick one free with `choose()`. `V(default, A, B)` in `tower()` switches art by path.
-- Unlocks: `AT` gives the wave that must be cleared before each tower can be built, `ATPATH` (10) the wave before level 4 paths open. `beat(G)` is the last wave fully cleared, so sending early does not unlock early. The user felt strong towers came too early: keep them staggered. Towers already standing in old saves stay. The Dragon needs wave 20 and the egg.
+- No tower is locked: price is the gate. Any tower and any path can be bought at any wave, and going without cheap towers to save for a big one must be a real risk that pays off if it works. `imp` in `T` is the base for upgrade prices where it differs from `cost`. `unpack()` refunds the old Dragon egg.
 - Stuns give 4 s of immunity afterwards, so nothing can be locked in place.
 
 ## Workflow
@@ -44,9 +44,10 @@ Dark fantasy tower defense game. One self-contained page, no build step, no depe
 
 ## Balance targets
 - `sim.js` store runs try path A, path B and a mix of both. Targets apply to all three.
-- Mixed bot with store: Easy wins comfortably, Normal wins (5 to 9 lives left at wave 40), Hard loses at the wave 40 boss.
-- `full` bot (all fourteen towers, with store) should land close to mixed: Normal won with 8 to 20 lives left, Hard lost at the wave 40 boss or barely won.
-- Archers-only should lose Normal at the wave 40 boss. Archers grow 1.64x damage per level (`up` in `T`), other towers 1.72x.
+- Mixed bot with store: Easy wins comfortably, Normal barely wins (about 4 lives left at wave 40), Hard loses before wave 40.
+- `full` bot (all fourteen towers, with store): Easy wins, Normal loses around wave 40, Hard loses around wave 30.
+- `rush_sun`, `rush_storm`, `rush_blood` + n: build n Archers, then save for the big tower. On Normal, 1 or 2 Archers before a Dragon dies by wave 8, 3 or 4 survives with lives lost. The bot upgrades the cheapest tower first, so also try a copy that upgrades the big tower first: then the Dragon rush should end a little ahead of mixed, not flawless.
+- Archers-only should lose Normal by the wave 40 boss. Archers grow 1.64x damage per level (`up` in `T`), other towers 1.72x.
 - Enemy health gets an extra 1% per wave past 20 to offset the paths.
 
 ## Not yet tested

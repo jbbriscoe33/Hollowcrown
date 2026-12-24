@@ -4,13 +4,15 @@ function cover(x,y,r){let n=0;for(let d=0;d<PLEN;d+=8){const p=at(d);if(Math.hyp
 function run(diff,plan,skill,path){const G=newGame(diff),hist=[];
  const spot=k=>{let b=null,v=-1e9;for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(canPut(G,x,y)){const c=T[k].aura?G.tw.filter(t=>inAura(G,{k,x,y,lv:1,xp:0},t)).reduce((n,t)=>n+t.spent,0):T[k].far?-cover(x,y,90):cover(x,y,T[k].rng);if(c>v){v=c;b=[x,y]}}return b};
  let i=0;const spend=()=>{for(let g=0;g<60;g++){
-   for(const p of skill?['sun','dmg','rate','dmg','rate','rng','dmg','rate']:[]){if((p=='sun'?ready(G,'sun')&&!P(G,'sun'):P(G,p)<PERK[p].max)){if(!buy(G,p))break}}
-   let k='dart';for(let j=0;j<plan.length;j++){const w=plan[(i+j)%plan.length];if(ready(G,w)&&(w!='sun'||P(G,'sun'))){k=w;i+=j;break}}
-   const up=G.tw.filter(t=>t.lv<MAXLV&&(t.lv!=FORK||pathsOpen(G))).sort((a,b)=>upCost(a)-upCost(b))[0];
+   for(const p of skill?['dmg','rate','dmg','rate','rng','dmg','rate']:[]){if(P(G,p)<PERK[p].max){if(!buy(G,p))break}}
+   const k=plan[i%plan.length];
+   const saving=i<(plan.save||0);const up=saving?null:G.tw.filter(t=>t.lv<MAXLV).sort((a,b)=>upCost(a)-upCost(b))[0];
    if(up&&G.tw.length>=4+G.wave*.35){if(!upgrade(G,up,path=='mix'?up.x%2:path))return}else{if(G.gold<T[k].cost)return;const s=spot(k);if(!s)return;build(G,k,...s);i++}}};
  spend();while(G.wave<60&&!G.over){send(G);let n=0;while(busy(G)&&!G.over&&n++<60*400)step(G,1/60);if(n>=24000)throw 'stuck';spend();hist.push(G.lives);G.fx=[]}
  return {w:G.wave,at40:hist[39]||0,h:[10,20,30,40].map(n=>hist[n-1]??'-').join('/'),tw:G.tw.length,score:G.score}}
 const plans={mixed:['dart','stone','frost','gale','ember','storm','sun'],dart:['dart'],stormy:['dart','storm','frost','storm','sun'],stone:['stone'],ember:['dart','ember'],gale:['gale'],frost:['frost'],snare:['dart','snare'],hook:['dart','hook'],drum:['dart','dart','ember','drum'],grave:['dart','grave'],rot:['dart','rot'],blood:['dart','blood'],crow:['dart','crow'],crows:['crow'],full:['dart','stone','frost','grave','drum','gale','rot','snare','ember','blood','hook','storm','crow','sun']};
+// gambles: n archers, then nothing until the big tower is paid for, then the usual mix
+for(const k of['sun','blood','storm'])for(const n of[1,2,3,4]){const p=[...Array(n).fill('dart'),k];for(let j=0;j<9;j++)p.push('dart','stone','frost','gale','ember','storm');p.save=n+1;plans['rush_'+k+n]=p}
 const only=process.argv.slice(2); // e.g. node sim.js normal full
 for(const d in DIFF)for(const p in plans)if(only.every(a=>a==d||a==p))for(const [s,w] of [[0,0],[1,0],[1,1],[1,'mix']]){const r=run(d,plans[p],s,w);console.log(d,p,s?'store':'nostore','path',w=='mix'?'mix':'AB'[w],'died/end',r.w,'lives@10/20/30/40',r.h,'towers',r.tw,r.score)}
 `);
