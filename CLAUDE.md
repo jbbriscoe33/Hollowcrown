@@ -12,10 +12,10 @@ Dark fantasy tower defense game. One self-contained page, no build step, no depe
   - `step(G, dt)` advances the game at a fixed 1/60 s. `G.fx` is the event queue the renderer drains.
 - Script 2: `View3`, the 3D view. Plain WebGL2, no library. It only reads game state.
   - One board cell = 1 unit, x right, z down the board, y up. Models are built every frame from primitives with `b(shape, x,y,z, sx,sy,sz, color, ry,rx,rz)` and `push/tr/ry/pop`, then drawn instanced: `model()` towers, `foe()` enemies, `castle()`, `scenery()` (static, built once), `effects()`.
-  - Tone is grim: ash, bone, iron, dried blood, dead trees, ruins. `dim()` drains and darkens every unlit model color except the house and blood colors in `LIVID`, so write colors brighter than you want them. Props: `skull`, `bones`, `stone`, `pike`, `cage`, `gallows`, `shroud`, `impaled`, `ribs`, `raven`, `skeleton`.
+  - Tone is dark fantasy: moonlit and magical, jewel colors (violet, teal, gold, deep wine) over cold stone, with skulls and graves as accents. Not childish (no bubblegum pink, no spotted toadstools) and not murky: the user found the all-ash version too dark to look at. `dim()` lightly drains unlit model colors except those in `LIVID`. Props: `skull`, `bones`, `stone`, `pike`, `cage`, `gallows`, `shroud`, `impaled`, `ribs`, `raven`, `skeleton`, and the magic ones `crystal`, `shroom`, `rune`, `bloom` (they register in `GLIM` so `life()` makes them glow), `isle` (floating ruins) and the portal in the gate.
   - Surface textures come from the color: `MAT` maps hex colors to stone, wood, metal, leaves, rock or roof tiles, drawn in `FI`. A color not listed is plain.
-  - `SKY`/`HOURS` set the light from the last digit of the wave number. Days are sunless, 7 to 9 are dusk and night, and waves ending in 0 (bosses) get the red `blood` palette. `flash` is distant lightning, off with reduced motion.
-  - `back` darkens the static scenery (`scenery()`) below towers and foes, so the fight stands out. The user wants the theme very dark: darken the world, not the plates, bars, eyes or element colors.
+  - `SKY`/`HOURS` set the light from the last digit of the wave number. Days are silver moonlight, 7 to 9 are dusk and night, and waves ending in 0 (bosses) get the red `blood` palette. `flash` is distant lightning, off with reduced motion.
+  - `back` slightly darkens the static scenery (`scenery()`) so the fight stands out. Keep magic props outside the build cells so they are not mistaken for towers. Every palette must stay easy to read on a phone.
   - Scene is drawn in HDR, then `finish()` adds contact shadows, bloom and grading. Anything with glow (`E`, `glow`, `lamp`, hit flash) blows out to white easily, so check it at night too.
   - `RIV` river, `HUTS` village, `LANT` lanterns, `life()` moving scenery. All outside the build cells except lanterns, which stand on road corners.
   - `project()` turns board pixels into screen pixels, `pickAt()` goes the other way. Shaders are `FI` (models) and `FT` (terrain, road, range ring, build grid).
@@ -38,6 +38,9 @@ Dark fantasy tower defense game. One self-contained page, no build step, no depe
 - `PATHS`: two permanent paths per tower, picked when going from level 3 to 4 (`upgrade(G, t, p)`, stored as `t.p` = 0 or 1). `stat()` applies the numbers and exposes the path as `s.q`. Level 4+ towers from old saves have no path and may pick one free with `choose()`. `V(default, A, B)` in `tower()` switches art by path.
 - Unlocks: `AT` gives the wave that must be cleared before each tower can be built, `ATPATH` (10) the wave before level 4 paths open. `beat(G)` is the last wave fully cleared, so sending early does not unlock early. The user felt strong towers came too early: keep them staggered. Towers already standing in old saves stay. The Dragon needs wave 20 and the egg.
 - Stuns give 4 s of immunity afterwards, so nothing can be locked in place.
+
+## Workflow
+- The user wants finished changes merged to `main`.
 
 ## Balance targets
 - `sim.js` store runs try path A, path B and a mix of both. Targets apply to all three.
