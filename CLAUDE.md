@@ -28,7 +28,7 @@ Dark fantasy tower defense game. One self-contained page, no build step, no depe
   - `pace()` steps down on slow devices: `View3.detail()` 2, 1, then lower resolution. Detail 0 (no post effects or grass) comes after the first resolution drop.
 
 ## Conventions
-- Internal keys (`dart`, `stone`, `ember`, `frost`, `gale`, `storm`, `snare`, `hook`, `drum`, `sun`, `grave`, `rot`, `blood`, `crow`; `grub`, `skit`...) differ from display names (Archers, Catapult, ... Dragon). Saves use the keys, so rename only the `n:` labels.
+- Internal keys (`dart`, `stone`, `ember`, `frost`, `gale`, `storm`, `snare`, `hook`, `drum`, `sun`, `grave`, `rot`, `blood`, `crow`, `titan`; `grub`, `skit`...) differ from display names (Archers, Catapult, ... Dragon). Saves use the keys, so rename only the `n:` labels.
 - Saves live in localStorage under `wildspark.save`, `wildspark.best`, `wildspark.mute`, `wildspark.flat` (the game's first name). Changing the prefix wipes saves.
 - Fire and Frost beat each other, Storm and Earth beat each other: 1.5x damage. Same element: 0.6x.
 - `window.claude.hot` code only matters when hosted as a Claude artifact. It is safe elsewhere.
@@ -37,11 +37,13 @@ Dark fantasy tower defense game. One self-contained page, no build step, no depe
 
 - Special towers in `T`: `trap` (Trapper, traps live in `G.tr`, not saved), `pull` (Grapnel, each foe is immune for 8 s after a pull, bosses move half as far), `aura` (War Drums, call `auras(G)` after anything that changes towers or range).
 
+- Legends: `sun` (Dragon, burns one foe) and `titan` (Titan, `quake`: hits and staggers every ground foe in range, cannot hit flyers). The Titan model is built from the sculpted enemy parts.
+
 - Death towers: `grave` (Charnel House: `reap()` raises the dead as thralls in `G.th`, `thralls()` walks them back up the road; a foe is held 2.5 s at most, then immune 6 s; bosses are never held), `rot` (Plague Cauldron: `rot()` stacks to 5, share of max health, cuts healing by a third; blocking it fully decided whole games), `blood` (Blood Altar: drains all in range, `t.so` counts nearby deaths and is saved), `crow` (Gibbet: `far`, whole map range). Thralls and rot are not saved.
 - Sound: `drone()`/`ambient()` is the wind and low hum, silent when muted, paused, in menus or hidden. At 7 lives or fewer `body.dying` adds a red edge and a heartbeat.
 - Damage that ticks every frame must not set `c.hit`, or the foe stays white.
-- Build menu groups: `CATS` (Weapons, Magic, Support, Death). A new tower must be added there or it has no button. Keys 1 to 9, 0, Q W E R follow that order, not the order in `T`. Headings sit above the group on phones and run down the side on desktop, where there is no spare height.
-- `HOME` is the starting camera. At zoom .92 every build cell's center is just inside the view on phones; closer cuts off the bottom row.
+- Build menu: `CATS` (Weapons, Magic, Support, Death, Legends), one category at a time behind tabs. A new tower must be added there or it has no button. Keys 1 to 9, 0, Q W E R T follow that order, not the order in `T`. The user wants the map to be the focus, so keep this panel small, but the tower icons large.
+- `HOME` is the starting camera. `tilt()` looks down more steeply on tall screens so the board fills them. At zoom .92 every build cell's center is just inside the view on phones; closer cuts off the bottom row.
 - `PATHS`: two permanent paths per tower, picked when going from level 3 to 4 (`upgrade(G, t, p)`, stored as `t.p` = 0 or 1). `stat()` applies the numbers and exposes the path as `s.q`. Level 4+ towers from old saves have no path and may pick one free with `choose()`. `V(default, A, B)` in `tower()` switches art by path.
 - No tower is locked: price is the gate. Any tower and any path can be bought at any wave, and going without cheap towers to save for a big one must be a real risk that pays off if it works. `imp` in `T` is the base for upgrade prices where it differs from `cost`. `unpack()` refunds the old Dragon egg.
 - Stuns give 4 s of immunity afterwards, so nothing can be locked in place.
@@ -55,7 +57,7 @@ Dark fantasy tower defense game. One self-contained page, no build step, no depe
 - `DIFF`: enemy health is `hp` for waves 1 to 6, then grows by `up` until wave 18 (`tough()`), so the middle of the game has pressure but an early gamble can still work.
 - `search.js`: on Normal a few percent of random strategies win and the best end with about 10 lives. On Hard the best die at the wave 40 boss. On Easy about half win.
 - Mixed bot with store: Easy wins with about 5 lives, Normal loses in the low 30s, Hard around 28. `full` bot: Easy just wins, Normal loses around 28, Hard around 21.
-- `rush_sun`, `rush_storm`, `rush_blood` + n: build n Archers, then save for the big tower. Use a copy of the bot that upgrades the big tower first. On Normal, 1 or 2 Archers before a Dragon dies by wave 8, 3 by wave 11, 4 gets as far as the mixed bot. 3 or 4 before a Storm Spire can win with lives lost.
+- `rush_sun`, `rush_titan`, `rush_storm`, `rush_blood` + n: build n Archers, then save for the big tower. Use a copy of the bot that upgrades the big tower first. On Normal, 1 or 2 Archers before a Dragon dies by wave 8, 3 by wave 11, 4 gets as far as the mixed bot. 3 or 4 before a Storm Spire can win with lives lost. A Titan behind 4 Archers dies around wave 19 to flyers unless something else covers the air. In the same strategy, Titan and Dragon should reach about the same wave.
 - Archers-only should lose Normal in the low 30s. Archers grow 1.64x damage per level (`up` in `T`), other towers 1.72x.
 - Enemy health gets an extra 1% per wave past 20 to offset the paths.
 

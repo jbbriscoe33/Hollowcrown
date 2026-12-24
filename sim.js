@@ -10,9 +10,9 @@ function run(diff,plan,skill,path){const G=newGame(diff),hist=[];
    if(up&&G.tw.length>=4+G.wave*.35){if(!upgrade(G,up,path=='mix'?up.x%2:path))return}else{if(G.gold<T[k].cost)return;const s=spot(k);if(!s)return;build(G,k,...s);i++}}};
  spend();while(G.wave<60&&!G.over){send(G);let n=0;while(busy(G)&&!G.over&&n++<60*400)step(G,1/60);if(n>=24000)throw 'stuck';spend();hist.push(G.lives);G.fx=[]}
  return {w:G.wave,at40:hist[39]||0,h:[10,20,30,40].map(n=>hist[n-1]??'-').join('/'),tw:G.tw.length,score:G.score}}
-const plans={mixed:['dart','stone','frost','gale','ember','storm','sun'],dart:['dart'],stormy:['dart','storm','frost','storm','sun'],stone:['stone'],ember:['dart','ember'],gale:['gale'],frost:['frost'],snare:['dart','snare'],hook:['dart','hook'],drum:['dart','dart','ember','drum'],grave:['dart','grave'],rot:['dart','rot'],blood:['dart','blood'],crow:['dart','crow'],crows:['crow'],full:['dart','stone','frost','grave','drum','gale','rot','snare','ember','blood','hook','storm','crow','sun']};
+const plans={mixed:['dart','stone','frost','gale','ember','storm','sun'],dart:['dart'],stormy:['dart','storm','frost','storm','sun'],stone:['stone'],ember:['dart','ember'],gale:['gale'],frost:['frost'],snare:['dart','snare'],hook:['dart','hook'],drum:['dart','dart','ember','drum'],grave:['dart','grave'],rot:['dart','rot'],blood:['dart','blood'],crow:['dart','crow'],crows:['crow'],full:['dart','stone','frost','grave','drum','gale','rot','snare','ember','blood','hook','storm','crow','sun','titan']};
 // gambles: n archers, then nothing until the big tower is paid for, then the usual mix
-for(const k of['sun','blood','storm'])for(const n of[1,2,3,4]){const p=[...Array(n).fill('dart'),k];for(let j=0;j<9;j++)p.push('dart','stone','frost','gale','ember','storm');p.save=n+1;plans['rush_'+k+n]=p}
+for(const k of['sun','titan','blood','storm'])for(const n of[1,2,3,4]){const p=[...Array(n).fill('dart'),k];for(let j=0;j<9;j++)p.push('dart','stone','frost','gale','ember','storm');p.save=n+1;plans['rush_'+k+n]=p}
 const only=process.argv.slice(2); // e.g. node sim.js normal full
 for(const d in DIFF)for(const p in plans)if(only.every(a=>a==d||a==p))for(const [s,w] of [[0,0],[1,0],[1,1],[1,'mix']]){const r=run(d,plans[p],s,w);console.log(d,p,s?'store':'nostore','path',w=='mix'?'mix':'AB'[w],'died/end',r.w,'lives@10/20/30/40',r.h,'towers',r.tw,r.score)}
 `);
