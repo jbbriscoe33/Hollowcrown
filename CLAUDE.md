@@ -6,6 +6,8 @@ Dark fantasy tower defense game. One self-contained page, no build step, no depe
 - Balance check: `node sim.js` (Node 18+). It plays full games with a simple bot and prints how far each tower mix gets.
   Filter with a difficulty and/or mix, e.g. `node sim.js normal full`. The whole set is slow, so run filtered calls in parallel.
 
+- Difficulty check: `node search.js normal 60 1` (difficulty, seconds, seed) tries random strategies and improves the best ones. The `sim.js` bot plays far worse than the user, so judge difficulty with this one.
+
 ## Layout of index.html
 - Script 1, between `/*CORE*/` and `/*END*/`: game rules only, no DOM. `sim.js` extracts this block, so keep both markers and keep the block DOM-free.
   - `WP` path waypoints (grid cells), `TREES` blocked cells, `T` towers, `K` enemies, `CYC` wave order, `DIFF` difficulties, `PERK` store items, `waveInfo(n)` wave scaling.
@@ -49,10 +51,12 @@ Dark fantasy tower defense game. One self-contained page, no build step, no depe
 
 ## Balance targets
 - `sim.js` store runs try path A, path B and a mix of both. Targets apply to all three.
-- Mixed bot with store: Easy wins comfortably, Normal barely wins (about 4 lives left at wave 40), Hard loses before wave 40.
-- `full` bot (all fourteen towers, with store): Easy wins, Normal loses around wave 40, Hard loses around wave 30.
-- `rush_sun`, `rush_storm`, `rush_blood` + n: build n Archers, then save for the big tower. On Normal, 1 or 2 Archers before a Dragon dies by wave 8, 3 or 4 survives with lives lost. The bot upgrades the cheapest tower first, so also try a copy that upgrades the big tower first: then the Dragon rush should end a little ahead of mixed, not flawless.
-- Archers-only should lose Normal by the wave 40 boss. Archers grow 1.64x damage per level (`up` in `T`), other towers 1.72x.
+- The user has said three times that Normal is too easy. Do not soften it unless asked.
+- `DIFF`: enemy health is `hp` for waves 1 to 6, then grows by `up` until wave 18 (`tough()`), so the middle of the game has pressure but an early gamble can still work.
+- `search.js`: on Normal a few percent of random strategies win and the best end with about 10 lives. On Hard the best die at the wave 40 boss. On Easy about half win.
+- Mixed bot with store: Easy wins with about 5 lives, Normal loses in the low 30s, Hard around 28. `full` bot: Easy just wins, Normal loses around 28, Hard around 21.
+- `rush_sun`, `rush_storm`, `rush_blood` + n: build n Archers, then save for the big tower. Use a copy of the bot that upgrades the big tower first. On Normal, 1 or 2 Archers before a Dragon dies by wave 8, 3 by wave 11, 4 gets as far as the mixed bot. 3 or 4 before a Storm Spire can win with lives lost.
+- Archers-only should lose Normal in the low 30s. Archers grow 1.64x damage per level (`up` in `T`), other towers 1.72x.
 - Enemy health gets an extra 1% per wave past 20 to offset the paths.
 
 ## Not yet tested

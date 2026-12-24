@@ -126,12 +126,14 @@ const K={
  mend:{n:'Night Hags',hp:1.2,sp:42,ct:10,gap:.9,g:1.3,r:10,heal:1},
  boss:{n:'Boss',hp:7,sp:28,ct:1,gap:1,g:16,r:20,arm:1}};
 const CYC=['grub','skit','mite','shell','wing','grub','mend','skit','wing','boss'],ELS=['earth','fire','frost','storm'];
-const DIFF={easy:{n:'Easy',hp:.82,s:.6,g:220},normal:{n:'Normal',hp:1.3,s:1,g:190},hard:{n:'Hard',hp:1.75,s:1.6,g:180}};
+// enemy health: hp at the start, growing by `up` from wave 6 to 18
+const DIFF={easy:{n:'Easy',hp:.95,up:.25,s:.6,g:220},normal:{n:'Normal',hp:1.3,up:.75,s:1,g:190},hard:{n:'Hard',hp:1.5,up:.9,s:1.6,g:180}};
 // boss waves: 0 the Erlking, 1 Balor, 2 Koschei. From wave 30 two come together
 const LORDS=['The Erlking','Balor of the Evil Eye','Koschei the Deathless'],lord=(n,i)=>(i?[2,1,1,0]:[0,1,0,2])[(n/10-1)%4];
 const foeName=(n,w)=>w.k=='boss'?Array.from({length:w.ct},(_,i)=>LORDS[i<2?lord(n,i):i%3]).join(' and '):K[w.k].n;
 function waveInfo(n){const k=CYC[(n-1)%10],el=ELS[(n*3+Math.floor(n/4))%4];
   return{k,el,ct:K[k].ct+(k=='boss'?Math.floor(n/30):Math.floor(n/8)),hp:22*Math.pow(1.122,n-1)*(1+n*.045)*(1+Math.max(0,n-20)*.01)*K[k].hp,g:(3.6+n*.36)*K[k].g,arm:K[k].arm?1+n*.32:0}}
+const tough=(d,n)=>DIFF[d].hp*(1+DIFF[d].up*Math.max(0,Math.min(1,(n-6)/12)));
 const PERK={
  dmg:{n:'Castle-forged steel',d:'+8% damage, all towers',max:6,c:2},
  rate:{n:'Drilled ranks',d:'+6% attack speed',max:5,c:2},
@@ -204,7 +206,7 @@ function layTrap(G,t,s,x,y){if(G.tr.filter(r=>r.t==t).length>=s.trap)return 0;le
   for(let d=10;d<PLEN-30;d+=10){const p=at(d);if(Math.hypot(p[0]-x,p[1]-y)>s.rng)continue;let v=1e9;for(const r of G.tr)v=Math.min(v,Math.hypot(r.x-p[0],r.y-p[1]));if(v>bv){bv=v;b=p}}
   if(!b||bv<9)return 0;G.tr.push({t,x:b[0],y:b[1],age:0});return 1}
 function step(G,dt){if(G.over)return;G.t+=dt;
-  while(G.q.length&&G.q[0].t<=G.t){const{w:n,i}=G.q.shift(),w=waveInfo(n),b=K[w.k],hp=w.hp*DIFF[G.diff].hp;
+  while(G.q.length&&G.q[0].t<=G.t){const{w:n,i}=G.q.shift(),w=waveInfo(n),b=K[w.k],hp=w.hp*tough(G.diff,n);
     G.cr.push({id:G.id++,k:w.k,v:w.k=='boss'?i<2?lord(n,i):i%3:0,el:w.el,w:n,hp,max:hp,d:0,sp:b.sp*(1+Math.min(.35,n*.006)),fly:b.fly||0,arm:w.arm,g:w.g,r:b.r,x:WP[0][0],y:WP[0][1],slow:0,sf:0,burn:0,bd:0,hc:1})}
   for(const c of G.cr){if(c.dead)continue;if(c.hit>0)c.hit-=dt;
     if(c.burn>0){c.burn-=dt;hurt(G,c,c.bd*dt,'fire',c.bt,1);c.hit=0;if(c.dead)continue}else c.bd=c.wild=0;if(c.br>0)c.br-=dt;if(c.si>0)c.si-=dt;if(c.hi>0)c.hi-=dt;if(c.held>0){c.held-=dt;c.hs=(c.hs||0)+dt;if(c.hs>2.5){c.hs=c.held=0;c.hi=6}}if(c.bi>0)c.bi-=dt;if(c.blind>0)c.blind-=dt;
