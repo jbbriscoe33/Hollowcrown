@@ -13,6 +13,9 @@ Dark fantasy tower defense game. One self-contained page, no build step, no depe
 - Script 2: `View3`, the 3D view. Plain WebGL2, no library. It only reads game state.
   - One board cell = 1 unit, x right, z down the board, y up. Models are built every frame from primitives with `b(shape, x,y,z, sx,sy,sz, color, ry,rx,rz)` and `push/tr/ry/pop`, then drawn instanced: `model()` towers, `foe()` enemies, `castle()`, `scenery()` (static, built once), `effects()`.
   - Tone is dark fantasy: moonlit and magical, jewel colors (violet, teal, gold, deep wine) over cold stone, with skulls and graves as accents. Not childish (no bubblegum pink, no spotted toadstools) and not murky: the user found the all-ash version too dark to look at. `dim()` lightly drains unlit model colors except those in `LIVID`. Props: `skull`, `bones`, `stone`, `pike`, `cage`, `gallows`, `shroud`, `impaled`, `ribs`, `raven`, `skeleton`, and the magic ones `crystal`, `shroom`, `rune`, `bloom` (they register in `GLIM` so `life()` makes them glow), `isle` (floating ruins) and the portal in the gate.
+  - Enemies are sculpted: `sculpts()` blends soft volumes (`cap`, `egg`, `smn`) and skins them with `net()` into meshes 13 and up (`UPL`, `TORSO`, `FACE`, `HOUND`, `ROBE`...). Each has a light copy at `+LOW`, used at normal zoom (`far`). Draw them with `m_(material, mesh, ...)`; materials `SKIN` to `RUST` are 32 to 38 and drawn in `FI`. `limb()` is a two-segment limb, `walk()` the legs, `boss()` the three bosses. The user wants enemies realistic, so no round cartoon bodies.
+  - Keep birds overhead to about three (`life()`): the user found more distracting.
+  - `icon()` crops each tower picture to its model so it fills the build button. The user wants these large and clear.
   - Surface textures come from the color: `MAT` maps hex colors to stone, wood, metal, leaves, rock or roof tiles, drawn in `FI`. A color not listed is plain.
   - `SKY`/`HOURS` set the light from the last digit of the wave number. Days are silver moonlight, 7 to 9 are dusk and night, and waves ending in 0 (bosses) get the red `blood` palette. `flash` is distant lightning, off with reduced motion.
   - `back` slightly darkens the static scenery (`scenery()`) so the fight stands out. Keep magic props outside the build cells so they are not mistaken for towers. Every palette must stay easy to read on a phone.
@@ -27,7 +30,8 @@ Dark fantasy tower defense game. One self-contained page, no build step, no depe
 - Saves live in localStorage under `wildspark.save`, `wildspark.best`, `wildspark.mute`, `wildspark.flat` (the game's first name). Changing the prefix wipes saves.
 - Fire and Frost beat each other, Storm and Earth beat each other: 1.5x damage. Same element: 0.6x.
 - `window.claude.hot` code only matters when hosted as a Claude artifact. It is safe elsewhere.
-- Names, houses, sigils and art are original. Keep them that way: nothing taken from Game of Thrones or other franchises.
+- Enemies come from public folklore: Draugr, Barghests, Redcaps, Dullahans, Banshees, Night Hags, and as bosses the Erlking, Balor and Koschei (`LORDS`, picked per wave by `lord()`, stored as `c.v`, looks only). Use `foeName(n, w)` for text.
+- Names, houses, sigils and art are otherwise original. Keep them that way: nothing taken from Game of Thrones or other franchises.
 
 - Special towers in `T`: `trap` (Trapper, traps live in `G.tr`, not saved), `pull` (Grapnel, each foe is immune for 8 s after a pull, bosses move half as far), `aura` (War Drums, call `auras(G)` after anything that changes towers or range).
 
