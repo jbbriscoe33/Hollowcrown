@@ -584,7 +584,13 @@ function plate(t){const r=rank(t),x=t.x*C+20,y=t.y*C+34.5,pw=t.lv*5+3,rw=r?(r>9?
   for(let i=0;i<t.lv;i++)circ(cx,l+4+i*5,y,1.8,'#ffd76a');
   if(r){cx.fillStyle='#fff';cx.font='800 9px "Alegreya Sans",sans-serif';cx.textAlign='center';cx.fillText(r,l+pw+rw/2-1,y+2.8)}}
 let scale=1;
-function bigText(x,y,s){cx.globalAlpha=Math.min(1,msgT*2);cx.font='800 '+s+'px "Grenze Gotisch",Georgia,serif';cx.textAlign='center';cx.lineWidth=s*.18;cx.lineJoin='round';cx.strokeStyle='#1b1a1d';cx.strokeText(msg,x,y);cx.fillStyle='#f4ead6';cx.fillText(msg,x,y);cx.globalAlpha=1}
+// banner text in a strip of the board clear of the given boxes ({x,y centre, w,h half sizes}), from the top down.
+// It keeps its strip while shown unless something gets in the way
+let msgY=.12,msgFor='';
+function bigText(w,h,s,boxes){cx.globalAlpha=Math.min(1,msgT*2);cx.font='800 '+s+'px "Grenze Gotisch",Georgia,serif';
+  const x=w/2,half=cx.measureText(msg).width/2+s*.12,hits=y=>boxes.filter(b=>Math.abs(b.x-x)<b.w+half&&y+s*.32>b.y-b.h&&y-s*.88<b.y+b.h).length;
+  if(msgFor!=msg||hits(msgY*h)){msgFor=msg;let n=1e9;for(let y=s*.95;y<h-s*.4;y+=s*.12){const k=hits(y);if(k<n){n=k;msgY=y/h}if(!k)break}}
+  const y=msgY*h;cx.textAlign='center';cx.lineWidth=s*.18;cx.lineJoin='round';cx.strokeStyle='#1b1a1d';cx.strokeText(msg,x,y);cx.fillStyle='#f4ead6';cx.fillText(msg,x,y);cx.globalAlpha=1}
 // health bars slide off level plates, to whichever side is nearer: returns the bar's new top edge
 function dodge(pl,x,y,w,h){const hit=y=>pl.filter(p=>Math.abs(p.x-x)<p.w+w/2+1&&y+h+2>p.y-p.h&&y-2<p.y+p.h);if(!hit(y).length)return y;
   let best=null;for(const d of[-1,1]){let v=y,a;for(let i=0;i<6&&(a=hit(v)).length;i++)v=d<0?Math.min(...a.map(p=>p.y-p.h))-h-2.01:Math.max(...a.map(p=>p.y+p.h))+2.01;if(!hit(v).length&&(best==null||Math.abs(v-y)<Math.abs(best-y)))best=v}return best==null?y:best}
@@ -596,8 +602,8 @@ function draw3(){const on=hover&&pick&&hover[0]>=0&&hover[1]>=0&&hover[0]<COLS&&
   cx.setTransform(q,0,0,q,0,0);
   for(const c of G.cr)if(!c.dead&&c.hp<c.max){const b=c.k=='boss',[x,y,u]=View3.project(c.x,c.y,c.fly?1.3:b?1.95:c.k=='skit'?.68:.95),w=u*(b?1.2:.56),hh=Math.max(3,u*(b?.11:.075)),o=dodge(pl,x,y,w,hh)-y;c.bo=c.bo==null?o:c.bo+(o-c.bo)*Math.min(1,fdt*14);const by=y+c.bo;cx.fillStyle='#1b1a1dcc';cx.fillRect(x-w/2-1,by-1,w+2,hh+2);cx.fillStyle=c.hp/c.max>.4?'#8fce6a':'#ff5a36';cx.fillRect(x-w/2,by,w*c.hp/c.max,hh)}
   for(const p of parts)if(p.s){const[x,y,u]=View3.project(p.x,p.y+(p.m-p.t)*24,.9);cx.globalAlpha=Math.max(0,p.t/p.m);cx.font='800 '+Math.round(u*.36)+'px "Alegreya Sans",sans-serif';cx.textAlign='center';cx.lineWidth=3;cx.lineJoin='round';cx.strokeStyle='#1b1a1d';cx.strokeText(p.s,x,y);cx.fillStyle='#ffd76a';cx.fillText(p.s,x,y)}
-  cx.globalAlpha=1;for(const p of pl){cx.setTransform(p.k*q,0,0,p.k*q,p.x*q,p.y*q);plate({...p.t,x:-.5,y:-.8625})}
-  cx.setTransform(q,0,0,q,0,0);if(msgT>0)bigText(cv.clientWidth/2,cv.clientHeight*.24,Math.min(58,cv.clientWidth*.1))}
+  cx.globalAlpha=1;if(msgT>0){const v=$('bView'),b=v.hidden?[]:[{x:v.offsetLeft+v.offsetWidth/2,y:v.offsetTop+v.offsetHeight/2,w:v.offsetWidth/2,h:v.offsetHeight/2}];bigText(cv.clientWidth,cv.clientHeight,Math.min(58,cv.clientWidth*.1),[...pl,...b])}
+  for(const p of pl){cx.setTransform(p.k*q,0,0,p.k*q,p.x*q,p.y*q);plate({...p.t,x:-.5,y:-.8625})}}
 function draw(){if(three){draw3();return}cx.setTransform(1,0,0,1,0,0);cx.drawImage(land,0,0,cv.width,cv.height);const j=shake>0&&!calm?shake*8:0;cx.setTransform(scale,0,0,scale,(Math.random()-.5)*j*scale,(Math.random()-.5)*j*scale);
   if(pick)for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(canPut(G,x,y)){cx.strokeStyle='#1b1a1d33';cx.lineWidth=1;cx.strokeRect(x*C+3.5,y*C+3.5,C-7,C-7)}
   if(!busy(G)&&playing&&!G.over){const o=(clock*70)%PLEN;for(let i=0;i<9;i++){const d=(o+i*PLEN/9)%PLEN,p=at(d),q=at(d+2);cx.save();cx.translate(p[0],p[1]);cx.rotate(Math.atan2(q[1]-p[1],q[0]-p[0]));poly(cx,'#f4ead688',-4,-6,5,0,-4,6,-1,0);cx.restore()}}
@@ -617,10 +623,10 @@ function draw(){if(three){draw3();return}cx.setTransform(1,0,0,1,0,0);cx.drawIma
     else if(p.r){cx.strokeStyle=p.f;cx.lineWidth=4*k;cx.beginPath();cx.arc(p.x,p.y,p.r*(1.05-k*.7),0,TAU);cx.stroke()}
     else if(p.s){cx.font='800 14px "Alegreya Sans",sans-serif';cx.textAlign='center';cx.lineWidth=3;cx.strokeStyle='#1b1a1d';cx.strokeText(p.s,p.x,p.y);cx.fillStyle='#ffd76a';cx.fillText(p.s,p.x,p.y)}
     else circ(cx,p.x,p.y,3.5*k,p.f)}
-  cx.globalAlpha=1;for(const t of G.tw)plate(t);
+  cx.globalAlpha=1;
   if(!calm){cx.fillStyle='#ffffffcc';for(const f of FLK){const y=(f[1]+clock*22*f[2])%H;cx.globalAlpha=Math.max(0,.95-y/H*1.5);cx.beginPath();cx.arc((f[0]+Math.sin(clock*.8+f[1])*14+W)%W,y,f[2],0,TAU);cx.fill()}cx.globalAlpha=1}
   if(pick&&hover){const ok=canPut(G,...hover)&&G.gold>=T[pick].cost,x=hover[0]*C+20,y=hover[1]*C+20;ring(x,y,stat(G,{k:pick,lv:1,xp:0}).rng,ok);cx.globalAlpha=.75;fitTower(pick,x,y,1,-1.57,0);cx.globalAlpha=1}
-  if(msgT>0)bigText(W/2,H*.31,34)}
+  if(msgT>0)bigText(W,H,34,G.tw.map(t=>({x:t.x*C+20,y:t.y*C+34.5,w:plateW(t)/2,h:4})));for(const t of G.tw)plate(t)}
 const say=(s,t=1.6)=>{msg=s;msgT=t};
 function events(){for(const f of G.fx){
   if(three)View3.event(f);
