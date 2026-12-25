@@ -166,7 +166,7 @@ const K={
  boss:{n:'Boss',hp:7,sp:28,ct:1,gap:1,g:16,r:20,arm:1}};
 const CYC=['grub','skit','mite','shell','wing','grub','mend','skit','wing','boss'],ELS=['earth','fire','frost','storm'];
 // enemy health: hp at the start, growing by `up` from wave 6 to 18
-const DIFF={easy:{n:'Easy',hp:.95,up:.1,s:.6,g:220},normal:{n:'Normal',hp:1.3,up:.68,s:1,g:190},hard:{n:'Hard',hp:1.5,up:.75,s:1.6,g:180}};
+const DIFF={easy:{n:'Easy',hp:.95,up:.2,s:.6,g:220},normal:{n:'Normal',hp:1.3,up:.9,s:1,g:190},hard:{n:'Hard',hp:1.5,up:.95,s:1.6,g:180}};
 // boss waves: 0 the Erlking, 1 Balor, 2 Koschei. From wave 30 two come together
 const LORDS=['The Erlking','Balor of the Evil Eye','Koschei the Deathless'],lord=(n,i)=>(i?[2,1,1,0]:[0,1,0,2])[(n/10-1)%4];
 const foeName=(n,w)=>w.k=='boss'?Array.from({length:w.ct},(_,i)=>LORDS[i<2?lord(n,i):i%3]).join(' and '):K[w.k].n;
@@ -258,11 +258,12 @@ function step(G,dt){if(G.over)return;G.t+=dt;
   while(G.q.length&&G.q[0].t<=G.t){const{w:n,i}=G.q.shift(),w=waveInfo(n),b=K[w.k],hp=w.hp*tough(G.diff,n);
     G.cr.push({id:G.id++,k:w.k,v:w.k=='boss'?i<2?lord(n,i):i%3:0,el:w.el,w:n,hp,max:hp,d:0,sp:b.sp*(1+Math.min(.35,n*.006)),fly:b.fly||0,arm:w.arm,g:w.g,r:b.r,x:WP[0][0],y:WP[0][1],slow:0,sf:0,burn:0,bd:0,hc:1})}
   light(G);
+  // hags heal foes near them, but nobody more than once in 1.5 s: stacked heals made a bunched pack unkillable
   for(const c of G.cr){if(c.dead)continue;if(c.hit>0)c.hit-=dt;
     if(c.burn>0){c.burn-=dt;hurt(G,c,c.bd*dt,'fire',c.bt,1);c.hit=0;if(c.dead)continue}else c.bd=c.wild=0;if(c.br>0)c.br-=dt;if(c.si>0)c.si-=dt;if(c.hi>0)c.hi-=dt;if(c.held>0){c.held-=dt;c.hs=(c.hs||0)+dt;if(c.hs>2.5){c.hs=c.held=0;c.hi=6}}if(c.bi>0)c.bi-=dt;if(c.blind>0)c.blind-=dt;
     if(c.rot>0){c.rot-=dt;hurt(G,c,c.rn*(c.rs+c.rp*c.max*(c.k=='boss'?.2:1))*dt,'',c.rt,1);c.hit=0;if(c.dead)continue}else c.rn=c.rs=c.rp=0;
     if(c.slow>0)c.slow-=dt;else c.sf=0;
-    if(K[c.k].heal&&(c.hc-=dt)<0){c.hc=1.6;for(const o of G.cr)if(!o.dead&&(o.x-c.x)**2+(o.y-c.y)**2<2500&&!o.bare)o.hp=Math.min(o.max,o.hp+c.max*(o.rot>0?.028:.042));G.fx.push({e:'heal',x:c.x,y:c.y})}
+    if(K[c.k].heal&&(c.hc-=dt)<0){c.hc=1.6;for(const o of G.cr)if(!o.dead&&(o.x-c.x)**2+(o.y-c.y)**2<2500&&!o.bare&&!(o.hl>G.t)){o.hl=G.t+1.5;o.hp=Math.min(o.max,o.hp+c.max*(o.rot>0?.023:.035))}G.fx.push({e:'heal',x:c.x,y:c.y})}
     if(c.pi>0)c.pi-=dt;const pl=c.pull>0,st=c.stun>0||c.held>0;if(c.stun>0)c.stun-=dt;if(pl){const m=Math.min(c.pull,300*dt);c.pull-=m;c.d=Math.max(0,c.d-m)}else if(!st)c.d=Math.max(0,c.d+c.sp*(1-Math.max(c.sf,c.rot>0?c.rn*(pathOf(c.rt).wither||0)*(c.k=='boss'?.5:1):0))*(1-(c.dim||0)*(c.k=='boss'?.5:1))*(c.blind>0?-1:1)*dt);const p=at(c.d,c.fly);if(!pl&&!st)c.dx=p[0]-c.x;c.x=p[0];c.y=p[1];
     if(c.d>=(c.fly?FLY.l:PLEN)){c.dead=1;if(rescue(G,c)){done(G,c.w);continue}G.lives-=c.k=='boss'?5:1;G.fx.push({e:'leak'});if(G.lives<=0){G.lives=0;G.over=1;G.fx.push({e:'over'});return}done(G,c.w)}}
   thralls(G,dt);

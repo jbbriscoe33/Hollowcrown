@@ -54,6 +54,8 @@ Dark fantasy tower defense game. One self-contained page, no build step, no depe
 
 - More legends: `nix` (Phoenix, `hunt`: flies out from its nest at `t.bx,t.by` and burns what it passes, `rescue()` is the Rebirth path), `krak` (Kraken, `grip`: `t.gr` lists foes being held and crushed, frost), `tree` (World Tree, `bless`: `auras()` gives every tower `t.bless`/`t.haste`, a life back every 4 waves, only the best one counts). Their meshes are ids 77 to 82; `phoenix()` and `tent()` draw the bird and the arms. The Rebirth bird is blue-white: a pink one was avoided on purpose.
 
+- Night Hags heal foes near them, but nobody more than once in 1.5 s (`c.hl`). Without that cap a pack bunched up by slows or stuns healed 37% a second and wave 37 could not be killed. Do not remove it. Check waves 7, 17, 27 and 37 against their neighbours after balance changes.
+
 - Death towers: `grave` (Charnel House: `reap()` raises the dead as thralls in `G.th`, `thralls()` walks them back up the road; a foe is held 2.5 s at most, then immune 6 s; bosses are never held), `rot` (Plague Cauldron: `rot()` stacks to 5, share of max health, cuts healing by a third; blocking it fully decided whole games), `blood` (Blood Altar: drains all in range, `t.so` counts nearby deaths and is saved), `crow` (Gibbet: `far`, whole map range). Thralls and rot are not saved.
 - Sound: `drone()`/`ambient()` is the wind and low hum, silent when muted, paused, in menus or hidden. At 7 lives or fewer `body.dying` adds a red edge and a heartbeat.
 - Damage that ticks every frame must not set `c.hit`, or the foe stays white.
