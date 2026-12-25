@@ -33,6 +33,7 @@ Dark fantasy tower defense game. One self-contained page, no build step, no depe
   - Scene is drawn in HDR, then `finish()` adds contact shadows, bloom and grading. Anything with glow (`E`, `glow`, `lamp`, hit flash) blows out to white easily, so check it at night too.
   - Brightness: the user has asked for brighter four times. The lift is the `pow(..., .78)` in both `FC` (`finish()`) and `fin()` (detail 0); keep the two alike. Mean phone brightness of the field, of 255, with settled light: day 141, night 137, dawn 125, boss 121, dusk 117. Do not go darker. Raise saturation and contrast along with any lift or it turns milky, and keep blue out of `blood` or the snow turns pink.
   - `RIV` river, `HUTS` village, `LANT` lanterns, `life()` moving scenery. All outside the build cells except lanterns, which stand on road corners.
+  - Board is 11 x 15 cells (`ROWS` 15), castle at cell 5,10. If it changes again, also update: `setEnv` shadow frame, `FT` (`board`, castle firelight), `RIV`, `HUTS`, `LANT`, `ground`, `land`, `scenery`, `castle`, `life`, `ISLES`, `GROUND`, `eyeAt`/`aimCam` centre, and `paintLand`. `unpack()` refunds saved towers that end up on blocked cells.
   - `project()` turns board pixels into screen pixels, `pickAt()` goes the other way. Shaders are `FI` (models) and `FT` (terrain, road, range ring, build grid).
 - Script 3: `draw3()` puts health bars, level plates and text on a flat canvas over the 3D one. The older flat view (`paintLand`, `shrine`, `tower`, `creep`, `shot`), sound, input, menus, saving. The flat view is the fallback without WebGL2 or after a lost GPU context, and an option in Decrees, so new towers and enemies need art in both views.
   - `pace()` steps down on slow devices: `View3.detail()` 2, 1, then lower resolution. Detail 0 (no post effects or grass) comes after the first resolution drop.
@@ -50,6 +51,8 @@ Dark fantasy tower defense game. One self-contained page, no build step, no depe
 - Special towers in `T`: `trap` (Trapper, traps live in `G.tr`, not saved), `pull` (Grapnel, each foe is immune for 8 s after a pull, bosses move half as far), `aura` (War Drums, call `auras(G)` after anything that changes towers or range).
 
 - Legends: `sun` (Dragon, burns one foe) and `titan` (Titan, `quake`: hits and staggers every ground foe in range, cannot hit flyers). The Titan model is built from the sculpted enemy parts.
+
+- More legends: `nix` (Phoenix, `hunt`: flies out from its nest at `t.bx,t.by` and burns what it passes, `rescue()` is the Rebirth path), `krak` (Kraken, `grip`: `t.gr` lists foes being held and crushed, frost), `tree` (World Tree, `bless`: `auras()` gives every tower `t.bless`/`t.haste`, a life back every 4 waves, only the best one counts). Their meshes are ids 77 to 82; `phoenix()` and `tent()` draw the bird and the arms. The Rebirth bird is blue-white: a pink one was avoided on purpose.
 
 - Death towers: `grave` (Charnel House: `reap()` raises the dead as thralls in `G.th`, `thralls()` walks them back up the road; a foe is held 2.5 s at most, then immune 6 s; bosses are never held), `rot` (Plague Cauldron: `rot()` stacks to 5, share of max health, cuts healing by a third; blocking it fully decided whole games), `blood` (Blood Altar: drains all in range, `t.so` counts nearby deaths and is saved), `crow` (Gibbet: `far`, whole map range). Thralls and rot are not saved.
 - Sound: `drone()`/`ambient()` is the wind and low hum, silent when muted, paused, in menus or hidden. At 7 lives or fewer `body.dying` adds a red edge and a heartbeat.
@@ -70,9 +73,9 @@ Dark fantasy tower defense game. One self-contained page, no build step, no depe
 - `sim.js` store runs try path A, path B and a mix of both. Targets apply to all three.
 - The user has said three times that Normal is too easy. Do not soften it unless asked.
 - `DIFF`: enemy health is `hp` for waves 1 to 6, then grows by `up` until wave 18 (`tough()`), so the middle of the game has pressure but an early gamble can still work.
-- `search.js`: on Normal a few percent of random strategies win and the best end with about 10 lives. On Hard the best die at the wave 40 boss. On Easy about half win.
+- `search.js`: on Normal a few percent of random strategies win and the best end with about 10 lives. On Hard the best die at the wave 40 boss. On Easy a quarter to a third win.
 - Mixed bot with store: Easy wins with about 5 lives, Normal loses in the low 30s, Hard around 28. `full` bot: Easy just wins, Normal loses around 28, Hard around 21.
-- `rush_sun`, `rush_titan`, `rush_storm`, `rush_blood` + n: build n Archers, then save for the big tower. Use a copy of the bot that upgrades the big tower first. On Normal, 1 or 2 Archers before a Dragon dies by wave 8, 3 by wave 11, 4 gets as far as the mixed bot. 3 or 4 before a Storm Spire can win with lives lost. A Titan behind 4 Archers dies around wave 19 to flyers unless something else covers the air. In the same strategy, Titan and Dragon should reach about the same wave.
+- `rush_sun`, `rush_titan`, `rush_storm`, `rush_blood` + n: build n Archers, then save for the big tower. Use a copy of the bot that upgrades the big tower first. On Normal, 1 or 2 Archers before a Dragon dies by wave 8, 3 by wave 11, 4 gets as far as the mixed bot. 3 or 4 before a Storm Spire can win with lives lost. A Titan behind 4 Archers dies around wave 19 to flyers unless something else covers the air. In the same strategy, Titan and Dragon should reach about the same wave. Since the longer board, 4 Archers before any legend is the least that survives past wave 11.
 - Archers-only should lose Normal in the low 30s. Archers grow 1.64x damage per level (`up` in `T`), other towers 1.72x.
 - Enemy health gets an extra 1% per wave past 20 to offset the paths.
 
