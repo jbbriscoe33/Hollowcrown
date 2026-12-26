@@ -1,4 +1,6 @@
-# Hollowcrown
+# Dreadkeep Defense
+
+Called Hollowcrown until the user asked for a name that says what the game is. The repository, its links and the save prefix keep their old names on purpose: renaming the repository would break the players' link.
 
 Dark fantasy tower defense game. One self-contained page, no build step, no dependencies except Google Fonts.
 
