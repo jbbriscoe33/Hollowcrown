@@ -1,13 +1,13 @@
 // Finds how well good play does: tries random strategies for a while and improves the best ones.
 // node search.js <difficulty> <seconds> <seed> [health formula or -] [plans.json]
-// OUT=file saves the best strategies, SEED=file starts from saved ones.
+// MAP=1 plays the second level. OUT=file saves the best strategies, SEED=file starts from saved ones.
 const fs=require('fs');let src=fs.readFileSync(__dirname+'/index.html','utf8').split('/*CORE*/')[1].split('/*END*/')[0];
 const [diff='normal',secs=60,seed=1,curve,pf]=process.argv.slice(2);
 if(curve&&curve!='-'){const a='hp=w.hp*tough(G.diff,n);';if(src.split(a).length!=2)throw 1;src=src.replace(a,`D=G.diff,hp=w.hp*(${curve});`)}
 eval(src+`;
 let sd=+seed*7919+1;const rnd=()=>{sd=(sd*1103515245+12345)%2147483648;return sd/2147483648},pickr=a=>a[Math.floor(rnd()*a.length)];
-const CV={};function cover(x,y,r){const id=x+','+y+','+r;if(CV[id]!=null)return CV[id];let n=0;for(let d=0;d<PLEN;d+=8){const p=at(d);if(Math.hypot(p[0]-x*C-20,p[1]-y*C-20)<r)n++}for(let d=0;d<FLY.l;d+=8){const p=at(d,1);if(Math.hypot(p[0]-x*C-20,p[1]-y*C-20)<r)n+=1.2}return CV[id]=n}
-function run(S,cap){const G=newGame(diff),hist=[];
+const CV={};function cover(x,y,r){const id=x+','+y+','+r;if(CV[id]!=null)return CV[id];let n=0;for(let l=0;l<WAYS.length;l++){for(let d=0;d<PLEN;d+=8){const p=at(d,0,l);if(Math.hypot(p[0]-x*C-20,p[1]-y*C-20)<r)n++}for(let d=0;d<WAYS[l].fly.l;d+=8){const p=at(d,1,l);if(Math.hypot(p[0]-x*C-20,p[1]-y*C-20)<r)n+=1.2}}return CV[id]=n}
+function run(S,cap){const G=newGame(diff,+process.env.MAP||0),hist=[];
  const spot=k=>{let b=null,v=-1e9;for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(canPut(G,x,y)){const c=T[k].aura?G.tw.filter(t=>inAura(G,{k,x,y,lv:1,xp:0},t)).reduce((n,t)=>n+t.spent,0):T[k].far?-cover(x,y,90):cover(x,y,T[k].rng);if(c>v){v=c;b=[x,y]}}return b};
  let i=0;const spend=()=>{for(let g=0;g<80;g++){for(const p of S.perks)if(P(G,p)<PERK[p].max){if(!buy(G,p))break}
    const k=S.plan[i]||S.loop[i%S.loop.length],saving=i<S.save;

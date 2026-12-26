@@ -4,13 +4,15 @@ Dark fantasy tower defense game. One self-contained page, no build step, no depe
 
 - Play: open `index.html` in a browser.
 - Balance check: `node sim.js` (Node 18+). It plays full games with a simple bot and prints how far each tower mix gets.
+  Put `MAP=1` in front of either tool to play the second level.
   Filter with a difficulty and/or mix, e.g. `node sim.js normal full`. The whole set is slow, so run filtered calls in parallel.
 
 - Difficulty check: `node search.js normal 60 1` (difficulty, seconds, seed) tries random strategies and improves the best ones. The `sim.js` bot plays far worse than the user, so judge difficulty with this one.
 
 ## Layout of index.html
 - Script 1, between `/*CORE*/` and `/*END*/`: game rules only, no DOM. `sim.js` extracts this block, so keep both markers and keep the block DOM-free.
-  - `WP` path waypoints (grid cells), `TREES` blocked cells, `T` towers, `K` enemies, `CYC` wave order, `DIFF` difficulties, `PERK` store items, `waveInfo(n)` wave scaling.
+  - `MAPS` the levels: `ways` (one road per gate, in grid cells), `trees` (blocked cells), `hp` (enemy health factor). `setMap(i)` fills `MAP`, `WAYS`, `SEG`, `PLEN`, `BLOCK`, `TREES`, and `newGame(diff, map)` and `unpack()` call it, so the last game made or loaded decides the level. A foe's road is `c.ln`: always pass it, `at(d, fly, ln)`. Roads of one level must be equally long and share their last stretch, which starts at `JOIN`.
+  - `T` towers, `K` enemies, `CYC` wave order, `DIFF` difficulties, `PERK` store items, `waveInfo(n)` wave scaling.
   - `step(G, dt)` advances the game at a fixed 1/60 s. `G.fx` is the event queue the renderer drains.
 - Script 2: `View3`, the 3D view. Plain WebGL2, no library. It only reads game state.
   - One board cell = 1 unit, x right, z down the board, y up. Models are built every frame from primitives with `b(shape, x,y,z, sx,sy,sz, color, ry,rx,rz)` and `push/tr/ry/pop`, then drawn instanced: `model()` towers, `foe()` enemies, `castle()`, `scenery()` (static, built once), `effects()`.
@@ -28,6 +30,7 @@ Dark fantasy tower defense game. One self-contained page, no build step, no depe
   - Keep birds overhead to about three (`life()`): the user found more distracting.
   - `icon()` crops each tower picture to its model so it fills the build button. The user wants these large and clear.
   - Surface textures come from the color: `MAT` maps hex colors to stone, wood, metal, leaves, rock or roof tiles, drawn in `FI`. A color not listed is plain.
+  - Levels: 0 Frostgate (snow and green, one gate), 1 Emberwood (autumn gold, ash, a river of lava, two gates). `lay()` works out roads, gates, castle spot (`KX`, `KZ`), river, huts and lanterns for `MAP`; `relay()` rebuilds ground and scenery when the level changes. Emberwood mirrors the scenery with `mir()`, recolors plants with `DYE`, has its own light in `EMB`, and shaders switch on `uBio`. The castle is mirrored too, so its gatehouse faces the road. Never hardcode the castle or gate position. Keep Emberwood's grass russet and olive: pure orange drowned the towers.
   - `SKY`/`HOURS` set the light from the last digit of the wave number. Days are silver moonlight, 7 to 9 are dusk and night, and waves ending in 0 (bosses) get the red `blood` palette. `flash` is distant lightning, off with reduced motion.
   - `back` slightly darkens the static scenery (`scenery()`) so the fight stands out. Keep magic props outside the build cells so they are not mistaken for towers. Every palette must stay easy to read on a phone.
   - Scene is drawn in HDR, then `finish()` adds contact shadows, bloom and grading. Anything with glow (`E`, `glow`, `lamp`, hit flash) blows out to white easily, so check it at night too.
@@ -49,7 +52,7 @@ Dark fantasy tower defense game. One self-contained page, no build step, no depe
   - Every tower stands on a carved circle that glows in its element, brighter per level. `cells` (RGBA) carries it to `FT`: red is the build grid, green the glow color (`PAD` overrides the element), blue the level.
   - Haze in `life()` stays around the edges of the field. Over the middle it made everything look milky.
   - Grass is deep green and teal with olive light on it. A lime version looked childish. Fine blades fade out by pixel size (`fd`) or they shimmer on phones.
-  - Board is 11 x 15 cells (`ROWS` 15), castle at cell 5,10. If it changes again, also update: `setEnv` shadow frame, `FT` (`board`, castle firelight), `RIV`, `HUTS`, `LANT`, `ground`, `land`, `scenery`, `castle`, `life`, `ISLES`, `GROUND`, `eyeAt`/`aimCam` centre, and `paintLand`. `unpack()` refunds saved towers that end up on blocked cells.
+  - Board is 11 x 15 cells (`ROWS` 15), castle at cell 5,10. The second level puts its castle at 3,11. If the board size changes again, also update: `setEnv` shadow frame, `FT` (`board`, castle firelight), `RIV`, `HUTS`, `LANT`, `ground`, `land`, `scenery`, `castle`, `life`, `ISLES`, `GROUND`, `eyeAt`/`aimCam` centre, and `paintLand`. `unpack()` refunds saved towers that end up on blocked cells.
   - `project()` turns board pixels into screen pixels, `pickAt()` goes the other way. Shaders are `FI` (models) and `FT` (terrain, road, range ring, build grid).
 - Script 3: `draw3()` puts health bars, level plates and text on a flat canvas over the 3D one. The older flat view (`paintLand`, `shrine`, `tower`, `creep`, `shot`), sound, input, menus, saving. The flat view is the fallback without WebGL2 or after a lost GPU context, and an option in Decrees, so new towers and enemies need art in both views.
   - `pace()` steps down on slow devices: `View3.detail()` 2, 1, then lower resolution. Detail 0 (no post effects or grass) comes after the first resolution drop.
@@ -58,6 +61,7 @@ Dark fantasy tower defense game. One self-contained page, no build step, no depe
 
 ## Conventions
 - Internal keys (`dart`, `stone`, `ember`, `frost`, `gale`, `storm`, `snare`, `hook`, `drum`, `sun`, `grave`, `rot`, `blood`, `crow`, `titan`; `grub`, `skit`...) differ from display names (Archers, Catapult, ... Dragon). Saves use the keys, so rename only the `n:` labels.
+- Each level has its own save and best scores: `save` and `normal` for level 1, `save2` and `normal2` for level 2 (`slot()`, `bkey()`). `wildspark.map` is the last level picked.
 - Saves live in localStorage under `wildspark.save`, `wildspark.best`, `wildspark.mute`, `wildspark.flat` (the game's first name). Changing the prefix wipes saves.
 - Fire and Frost beat each other, Storm and Earth beat each other: 1.5x damage. Same element: 0.6x.
 - `window.claude.hot` code only matters when hosted as a Claude artifact. It is safe elsewhere.
@@ -91,6 +95,7 @@ Dark fantasy tower defense game. One self-contained page, no build step, no depe
 - `sim.js` store runs try path A, path B and a mix of both. Targets apply to all three.
 - The user has said three times that Normal is too easy. Do not soften it unless asked.
 - `DIFF`: enemy health is `hp` for waves 1 to 6, then grows by `up` until wave 18 (`tough()`), so the middle of the game has pressure but an early gamble can still work.
+- Emberwood has `hp` 1.12. Without it, it was easier than Frostgate. The targets below hold for both.
 - `search.js`: on Normal a few percent of random strategies win and the best end with about 10 lives. On Hard the best die at the wave 40 boss. On Easy a quarter to a third win.
 - Mixed bot with store: Easy wins with about 5 lives, Normal loses in the low 30s, Hard around 28. `full` bot: Easy just wins, Normal loses around 28, Hard around 21.
 - `rush_sun`, `rush_titan`, `rush_storm`, `rush_blood` + n: build n Archers, then save for the big tower. Use a copy of the bot that upgrades the big tower first. On Normal, 1 or 2 Archers before a Dragon dies by wave 8, 3 by wave 11, 4 gets as far as the mixed bot. 3 or 4 before a Storm Spire can win with lives lost. A Titan behind 4 Archers dies around wave 19 to flyers unless something else covers the air. In the same strategy, Titan and Dragon should reach about the same wave. Since the longer board, 4 Archers before any legend is the least that survives past wave 11.
@@ -101,4 +106,4 @@ Dark fantasy tower defense game. One self-contained page, no build step, no depe
 - Real phone hardware (only phone-sized browser windows). 3D frame rate on real GPUs is unmeasured: tests ran in software rendering.
 
 ## Ideas
-- More maps, per-house boss abilities, music.
+- A third level, per-house boss abilities, music.
