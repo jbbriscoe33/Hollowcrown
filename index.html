@@ -104,7 +104,7 @@ const C=40,COLS=11,ROWS=15,WAVES=40;
    and end in the same stretch, so a distance `d` means the same place on both. hp scales enemy health */
 const MAPS=[
  {n:'Frostgate',d:'One gate, one long road',hp:1,ways:[[[1,-1],[1,2],[9,2],[9,5],[4,5],[4,8],[1,8],[1,13],[9,13],[9,10],[5,10]]],trees:[[0,0],[10,0],[4,0],[10,7],[0,5],[6,0],[0,14],[10,14],[0,6]]},
- {n:'Emberwood',d:'Two gates, two roads',hp:1.12,ways:[1,-1].map(k=>[...[[1,-1],[1,2],[4,2],[4,5],[1,5],[1,8]].map(([a,y])=>[k>0?a:10-a,y]),[5,8],[5,10],[9,10],[9,13],[1,13],[1,11],[3,11]]),trees:[[0,0],[10,0],[5,0],[10,4],[0,6],[10,9],[0,14],[10,14],[0,9]]}];
+ {n:'Emberwood',d:'Two gates, two roads',hp:1.18,ways:[1,-1].map(k=>[...[[1,-1],[1,2],[4,2],[4,5],[1,5],[1,8]].map(([a,y])=>[k>0?a:10-a,y]),[5,8],[5,10],[9,10],[9,13],[1,13],[1,11],[3,11]]),trees:[[0,0],[10,0],[5,0],[10,4],[0,6],[10,9],[0,14],[10,14],[0,9]]}];
 let MAP=0,WAYS,WP,SEG,PLEN,FLY,JOIN,TREES;const BLOCK=new Set();
 function setMap(m){MAP=MAPS[m]?m:0;const o=MAPS[MAP],seen={};SEG=[];JOIN=1e9;
   WAYS=o.ways.map(w=>{const wp=w.map(([x,y])=>[x*C+C/2,y*C+C/2]),seg=[];let l0=0;for(let i=1;i<wp.length;i++){const a=wp[i-1],b=wp[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]),g={a,b,l,s:l0},k=a+'>'+b;if(seen[k])JOIN=Math.min(JOIN,l0);else{seen[k]=1;SEG.push(g)}seg.push(g);l0+=l}
@@ -121,7 +121,7 @@ const T={
  dart:{n:'Archers',cost:50,dmg:9.5,up:1.64,rate:.55,rng:98,el:'',air:1,gnd:1,d:'Quick arrows at anything.'},
  stone:{n:'Catapult',cost:90,dmg:39,rate:1.5,rng:92,el:'earth',air:0,gnd:1,splash:42,d:'Splash damage. Ground only.'},
  ember:{n:'Pyre',cost:130,imp:110,dmg:19,rate:.95,rng:80,el:'fire',air:1,gnd:1,splash:23,burn:1.5,d:'Sets foes alight. Short range.'},
- frost:{n:'Winterstone',cost:80,dmg:13.5,rate:1.1,rng:88,el:'frost',air:1,gnd:1,splash:30,slow:.35,d:'Slows everything it hits.'},
+ frost:{n:'Winterstone',cost:90,dmg:12,rate:1.1,rng:88,el:'frost',air:1,gnd:1,splash:30,slow:.35,d:'Slows everything it hits.'},
  gale:{n:'Ballista',cost:100,dmg:25.5,rate:.8,rng:130,el:'',air:2.4,gnd:.4,d:'Long range. Shreds flyers.'},
  storm:{n:'Storm Spire',cost:600,imp:380,dmg:85,rate:1.25,rng:100,el:'storm',air:1,gnd:1,chain:4,d:'Lightning jumps between 4 foes.'},
  sling:{n:'Slingers',cost:40,dmg:7,up:1.56,rate:.85,rng:90,el:'',air:1,gnd:1,hop:2,d:'Cheap. Each stone bounces on to a second foe.'},
@@ -132,9 +132,9 @@ const T={
  hook:{n:'Grapnel',cost:160,imp:110,dmg:58,rate:2.6,rng:115,el:'',air:1,gnd:1,pull:60,d:'Drags a foe back down the road.'},
  drum:{n:'War Drums',cost:150,imp:110,dmg:0,rate:1,rng:62,el:'',air:0,gnd:0,aura:.2,d:'Does not attack. Towers beside it attack faster.'},
  sun:{n:'Dragon',cost:900,imp:700,dmg:380,rate:0,rng:112,el:'',air:1,gnd:1,beam:1,d:'Its breath burns hotter the longer it holds.'},
- grave:{n:'Charnel House',cost:220,imp:140,dmg:52,rate:1,rng:100,el:'',air:0,gnd:1,raise:3,d:'Foes that die nearby rise as thralls. They walk back up the road and hold the enemy.'},
- rot:{n:'Plague Cauldron',cost:240,imp:150,dmg:18,rate:1.5,rng:88,el:'',air:1,gnd:1,splash:26,rot:.001,d:'Rot stacks up to 5 times and eats a share of max health. The sick heal more slowly.'},
- blood:{n:'Blood Altar',cost:560,imp:280,dmg:22,up:1.6,rate:1,rng:82,el:'',air:1,gnd:1,drain:1,souls:100,d:'Drains every foe in range at once. Each death nearby makes it stronger.'},
+ grave:{n:'Charnel House',cost:190,imp:130,dmg:70,rate:7,rng:100,el:'',air:0,gnd:1,raise:3,d:'Raises thralls from its crypt and from foes that die nearby to hold the road.'},
+ rot:{n:'Plague Cauldron',cost:190,imp:130,dmg:28,rate:1.5,rng:88,el:'',air:1,gnd:1,splash:26,rot:0.0015,d:'Rot stacks up to 5 times and eats a share of max health. The sick heal more slowly.'},
+ blood:{n:'Blood Altar',cost:380,imp:210,dmg:38,up:1.6,rate:1,rng:82,el:'',air:1,gnd:1,drain:1,souls:100,d:'Drains every foe in range at once. Each death nearby makes it stronger.'},
  crow:{n:'Gibbet',cost:240,imp:140,dmg:25,up:1.66,rate:1.1,rng:1e4,el:'',air:1,gnd:1,far:1,d:'Its ravens hunt anywhere on the map.'},
  titan:{n:'Titan',cost:850,imp:640,dmg:300,rate:2.6,rng:98,el:'earth',air:0,gnd:1,quake:.6,d:'A chained giant. Each hammer blow hits and staggers every ground foe in range.'},
  nix:{n:'Phoenix',cost:850,imp:640,dmg:100,rate:0,rng:150,el:'fire',air:1,gnd:1,splash:30,hunt:150,d:'Leaves its perch to hunt, and burns every foe it flies over.'},
@@ -181,7 +181,7 @@ const K={
  boss:{n:'Boss',hp:7,sp:28,ct:1,gap:1,g:16,r:20,arm:1}};
 const CYC=['grub','skit','mite','shell','wing','grub','mend','skit','wing','boss'],ELS=['earth','fire','frost','storm'];
 // enemy health: hp at the start, growing by `up` from wave 6 to 18
-const DIFF={easy:{n:'Easy',hp:.95,up:.2,s:.6,g:220},normal:{n:'Normal',hp:1.3,up:.9,s:1,g:190},hard:{n:'Hard',hp:1.5,up:.95,s:1.6,g:180}};
+const DIFF={easy:{n:'Easy',hp:.95,up:.26,s:.6,g:220},normal:{n:'Normal',hp:1.3,up:1.08,s:1,g:190},hard:{n:'Hard',hp:1.5,up:1.12,s:1.6,g:180}};
 // boss waves: 0 the Erlking, 1 Balor, 2 Koschei. From wave 30 two come together
 const LORDS=['The Erlking','Balor of the Evil Eye','Koschei the Deathless'],lord=(n,i)=>(i?[2,1,1,0]:[0,1,0,2])[(n/10-1)%4];
 const foeName=(n,w)=>w.k=='boss'?Array.from({length:w.ct},(_,i)=>LORDS[i<2?lord(n,i):i%3]).join(' and '):K[w.k].n;
@@ -200,7 +200,7 @@ const P=(G,k)=>G.perk[k]||0;
 const rank=t=>Math.min(10,Math.floor(Math.sqrt(t.xp/6)));
 function stat(G,t){const b=T[t.k],q=pathOf(t),l=t.lv-1,spd=(1+.06*P(G,'rate'))*(1+(t.buf||0)+(t.haste||0))/(q.rate||1);return{spd,
   dmg:b.dmg*Math.pow(b.up||1.72,l)*(q.dmg||1)*(1+.05*rank(t))*(1+.08*P(G,'dmg'))*(1+(t.might||0))*(1+(t.bless||0)),rate:b.rate/spd,rng:b.rng*(1+.06*l)*(q.rng||1)*(1+.05*P(G,'rng'))*(1+(t.sight||0)),
-  slow:b.slow?b.slow+.06*l:0,chain:q.single?1:b.chain?b.chain+l+(q.chain||0):0,splash:b.splash?b.splash*(1+.07*l)*(q.splash||1):0,trap:b.trap?b.trap+l:0,pull:b.pull?b.pull+10*l:0,aura:b.aura?b.aura+.08*l:0,
+  slow:b.slow?b.slow+0.05*l:0,chain:q.single?1:b.chain?b.chain+l+(q.chain||0):0,splash:b.splash?b.splash*(1+.07*l)*(q.splash||1):0,trap:b.trap?b.trap+l:0,pull:b.pull?b.pull+10*l:0,aura:b.aura?b.aura+.08*l:0,
   air:b.air,gnd:q.gnd||b.gnd,burn:(b.burn||0)*(q.burn||1),multi:q.multi||b.reach||b.grip||1,bless:b.bless?b.bless+.04*l:0,mark:b.mark?b.mark+.03*l:0,pay:b.pay?b.pay+.06*l:0,hop:q.hop||b.hop||0,heat:q.heat||1,stun:q.stun||0,raise:b.raise?b.raise+l:0,rot:(b.rot||0)*(1+.22*l),souls:b.souls?b.souls*(q.souls||1):0,q}}
 const inAura=(G,d,t)=>!T[t.k].aura&&Math.hypot(t.x-d.x,t.y-d.y)*C<=stat(G,d).rng;
 function auras(G){let bl=0,ha=0;for(const t of G.tw)if(T[t.k].bless){bl=Math.max(bl,stat(G,t).bless);ha=Math.max(ha,pathOf(t).haste||0)}for(const t of G.tw){t.bless=bl;t.haste=ha}for(const t of G.tw)t.deal=0;for(const d of G.tw)if(pathOf(d).deal)for(const t of G.tw)if(t!=d&&Math.hypot(t.x-d.x,t.y-d.y)*C<=stat(G,d).rng)t.deal=pathOf(d).deal;
@@ -243,10 +243,15 @@ function light(G){for(const c of G.cr)c.mk=c.bare=c.dim=0;for(const t of G.tw)if
 // a reborn phoenix takes the foe that slips through, a few times each wave
 function rescue(G,c){if(c.k=='boss')return 0;for(const t of G.tw){const n=pathOf(t).reborn;if(!n)continue;if(t.rw!=G.wave){t.rw=G.wave;t.rn=0}if(t.rn<n){t.rn++;t.kills++;t.xp++;G.fx.push({e:'rescue',x:c.x,y:c.y});return 1}}return 0}
 // towers that feed on death: altars gain souls, charnel houses raise the body, plague jumps to the living
+// the Charnel House also sends up a thrall of its own every `rate` seconds while a foe is still short of it
+function crypt(G,t,s,x,y){if(t.cd>0)return;t.cd=.25;if(G.th.filter(h=>h.t==t).length>=s.raise)return;
+  if(!t.rd)t.rd=WAYS.map((w,l)=>{let b=0,v=1e9;for(let d=60;d<PLEN;d+=8){const p=at(d,0,l),q=(p[0]-x)**2+(p[1]-y)**2;if(q<v){v=q;b=d}}return{d:b,r:Math.sqrt(v)}});
+  let f=null;for(const c of G.cr)if(!c.dead&&!c.fly&&t.rd[c.ln].r<=s.rng&&c.d<t.rd[c.ln].d+20&&(!f||c.d>f.d))f=c;if(!f)return;t.cd=s.rate;bury(G,t,s,f.ln,t.rd[f.ln].d)}
+function bury(G,t,s,ln,d){const p=at(d,0,ln);t.n=(t.n||0)+1;const big=s.q.giant&&t.n%s.q.giant==0;t.kick=.3;
+  G.th.push({t,ln,d,x:p[0],y:p[1],big:big?1:0,life:big?7:4,age:0,id:G.id++});G.fx.push({e:'raise',x:p[0],y:p[1]})}
 function reap(G,c){for(const t of G.tw){const b=T[t.k];if(!b.souls&&!b.raise)continue;const s=stat(G,t);if(Math.hypot(c.x-t.x*C-20,c.y-t.y*C-20)>s.rng)continue;
     if(b.souls){t.so=(t.so||0)+1;if(s.q.tithe&&t.so%s.q.tithe==0&&G.lives<20){G.lives++;G.fx.push({e:'tithe',x:t.x*C+20,y:t.y*C+20})}}
-    else if(!c.fly&&c.k!='boss'&&!c.claimed&&c.d>60&&G.th.filter(h=>h.t==t).length<s.raise){c.claimed=1;t.n=(t.n||0)+1;const big=s.q.giant&&t.n%s.q.giant==0;t.kick=.3;
-      G.th.push({t,ln:c.ln,d:c.d,x:c.x,y:c.y,big:big?1:0,life:big?7:4,age:0,id:G.id++});G.fx.push({e:'raise',x:c.x,y:c.y})}}
+    else if(!c.fly&&c.k!='boss'&&!c.claimed&&c.d>60&&G.th.filter(h=>h.t==t).length<s.raise){c.claimed=1;bury(G,t,s,c.ln,c.d)}}
   if(c.rot>0&&c.rt&&pathOf(c.rt).spread)near(G,c.x,c.y,pathOf(c.rt).spread,{air:1,gnd:1},o=>rot(o,c.rt,c.rs,c.rp,Math.min(3,c.rn)))}
 // n stacks of rot from tower t: s flat damage, p share of max health, both per stack and second
 function rot(e,t,s,p,n){e.rn=Math.min(5,Math.max((e.rot>0?e.rn:0)+(n>1?0:1),n||1));e.rot=5;e.rt=t;e.rs=Math.max(e.rs||0,s);e.rp=Math.max(e.rp||0,p)}
@@ -294,7 +299,7 @@ function step(G,dt){if(G.over)return;G.t+=dt;
   for(const r of G.tr){r.age+=dt;const b=T[r.t.k];let on=0;near(G,r.x,r.y,11,b,()=>on=1);if(!on)continue;
     const s=stat(G,r.t);r.gone=1;near(G,r.x,r.y,s.splash,b,c=>{hurt(G,c,s.dmg,b.el,r.t,1);if(s.stun)stun(c,s.stun)});G.fx.push({e:'boom',x:r.x,y:r.y,r:s.splash,el:'earth'},{e:'shot',k:r.t.k})}
   G.tr=G.tr.filter(r=>!r.gone);
-  for(const t of G.tw){if(T[t.k].aura||T[t.k].raise||T[t.k].mark||T[t.k].pay||T[t.k].bless)continue;const b=T[t.k],s=stat(G,t),x=t.x*C+20,y=t.y*C+20;t.cd-=dt;if(b.surge){surge(G,t,s,dt);continue}if(!b.beam&&!b.hunt&&!b.grip&&t.cd>0)continue;
+  for(const t of G.tw){if(T[t.k].aura||T[t.k].mark||T[t.k].pay||T[t.k].bless)continue;const b=T[t.k],s=stat(G,t),x=t.x*C+20,y=t.y*C+20;t.cd-=dt;if(b.surge){surge(G,t,s,dt);continue}if(b.raise){crypt(G,t,s,x,y);continue}if(!b.beam&&!b.hunt&&!b.grip&&t.cd>0)continue;
     if(b.drain){t.cd=0;t.fed=[];const m=s.dmg*soulK(s,t)*s.spd*dt;near(G,x,y,s.rng,b,c=>{t.fed.push(c);const h=c.hit;hurt(G,c,m,b.el,t,1);c.hit=h});continue}
     if(b.trap){t.cd=layTrap(G,t,s,x,y)?s.rate:.2;if(t.cd>.2)t.kick=.12;continue}
     if(b.hunt){if(t.bx==null){t.bx=x;t.by=y}if(!t.on||t.on.dead||Math.hypot(t.on.x-x,t.on.y-y)>s.rng){t.on=null;let v0=-1e9;near(G,x,y,s.rng,b,c=>{const v=t.tgt=='first'?prog(c):t.tgt=='last'?-prog(c):t.tgt=='strong'?c.hp:-((c.x-t.bx)**2+(c.y-t.by)**2);if(v>v0){v0=v;t.on=c}})}
