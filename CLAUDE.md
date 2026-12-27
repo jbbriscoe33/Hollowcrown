@@ -93,7 +93,8 @@ Dark fantasy tower defense game. One self-contained page, no build step, no depe
 
 ## Workflow
 - The user wants finished changes merged to `main`.
-- Players use https://raw.githack.com/jbbriscoe33/Hollowcrown/main/index.html. It can serve an old copy until it is requested a few times, so after merging fetch it until it matches `index.html`.
+- Players use https://jbbriscoe33.github.io/Hollowcrown/ (GitHub Pages, built from `main` a minute or two after each push). After merging, fetch it until it matches `index.html`.
+- The older link, https://raw.githack.com/jbbriscoe33/Hollowcrown/main/index.html, may still be in use and keeps its own saves. It can serve an old copy until it is requested a few times, so after merging fetch it until it matches `index.html`.
 
 ## Balance targets
 - `sim.js` store runs try path A, path B and a mix of both. Targets apply to all three.
