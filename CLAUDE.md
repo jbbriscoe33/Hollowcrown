@@ -6,10 +6,10 @@ Dark fantasy tower defense game. One self-contained page, no build step, no depe
 
 - Play: open `index.html` in a browser.
 - Balance check: `node sim.js` (Node 18+). It plays full games with a simple bot and prints how far each tower mix gets.
-  Put `MAP=1` or `MAP=2` in front of either tool to play the second or third level.
+  Put `MAP=1` in front of either tool to play the second level.
   Filter with a difficulty and/or mix, e.g. `node sim.js normal full`. The whole set is slow, so run filtered calls in parallel.
 
-- Difficulty check: `node search.js normal 60 1` (difficulty, seconds, seed) tries random strategies and improves the best ones. The `sim.js` bot plays far worse than the user, so judge difficulty with this one. Its player uses the three powers; `NOPOW=1` turns that off.
+- Difficulty check: `node search.js normal 60 1` (difficulty, seconds, seed) tries random strategies and improves the best ones. The `sim.js` bot plays far worse than the user, so judge difficulty with this one.
 
 ## Layout of index.html
 - Script 1, between `/*CORE*/` and `/*END*/`: game rules only, no DOM. `sim.js` extracts this block, so keep both markers and keep the block DOM-free.
@@ -32,7 +32,7 @@ Dark fantasy tower defense game. One self-contained page, no build step, no depe
   - Keep birds overhead to about three (`life()`): the user found more distracting.
   - `icon()` crops each tower picture to its model so it fills the build button. The user wants these large and clear.
   - Surface textures come from the color: `MAT` maps hex colors to stone, wood, metal, leaves, rock or roof tiles, drawn in `FI`. A color not listed is plain.
-  - Levels: 0 Frostgate (snow and green, one gate), 1 Emberwood (autumn gold, ash, a river of lava, two gates), 2 Drownmoor (salt marsh and sea, teal and sand; its second road is under water until wave 10 is cleared). `lay()` works out roads, gates, castle spot (`KX`, `KZ`), river, huts and lanterns for `MAP`; `relay()` rebuilds ground and scenery when the level changes. Emberwood mirrors the scenery with `mir()`, recolors plants with `DYE`, has its own light in `EMB`, and shaders switch on `uBio`. The castle is mirrored too, so its gatehouse faces the road. Never hardcode the castle or gate position. Keep Emberwood's grass russet and olive: pure orange drowned the towers.
+  - Levels: 0 Frostgate (snow and green, one gate), 1 Emberwood (autumn gold, ash, a river of lava, two gates). `lay()` works out roads, gates, castle spot (`KX`, `KZ`), river, huts and lanterns for `MAP`; `relay()` rebuilds ground and scenery when the level changes. Emberwood mirrors the scenery with `mir()`, recolors plants with `DYE`, has its own light in `EMB`, and shaders switch on `uBio`. The castle is mirrored too, so its gatehouse faces the road. Never hardcode the castle or gate position. Keep Emberwood's grass russet and olive: pure orange drowned the towers.
   - `SKY`/`HOURS` set the light from the last digit of the wave number. Days are silver moonlight, 7 to 9 are dusk and night, and waves ending in 0 (bosses) get the red `blood` palette. `flash` is distant lightning, off with reduced motion.
   - `back` slightly darkens the static scenery (`scenery()`) so the fight stands out. Keep magic props outside the build cells so they are not mistaken for towers. Every palette must stay easy to read on a phone.
   - Scene is drawn in HDR, then `finish()` adds contact shadows, bloom and grading. Anything with glow (`E`, `glow`, `lamp`, hit flash) blows out to white easily, so check it at night too.
@@ -63,19 +63,9 @@ Dark fantasy tower defense game. One self-contained page, no build step, no depe
 
 - Interface look is the "night lacquer, gold and gems" block at the end of the second `<style>`, layered over the older rules. Panels are smooth: the old noise texture looked like denim. `crest()` draws three Legends over the title. Level plates use gems: gold, then red for path A or blue for path B.
 
-- Drownmoor: `tide` in `MAPS` is the first wave that uses both roads and `lanes(n)` says how many roads wave n uses. The page passes `dry` (`isDry()`) to `View3.draw`, which eases `wetNow`; `uSub` tells `FT` which segments are the drowned road. The sea is the river ribbon made wider (`RW`), the light is `SEA`, the plants `DYE2`, the props `drowned()`, `wreck()`, `mast()`, and the lighthouse beam and wisps `tides()`. In shaders use `EMBER` and `SEA`, never `uBio>.5`; in the page test `MAP==1` for Emberwood, since `MAP` alone is also true on Drownmoor.
-
-## Powers, twists, deeds
-- Powers (`POWER`, `cast()`, `powers()`): Starfall (aimed: `aim`, `aimAt`), Deep Winter, War Horn. They recharge only while a wave is on the field and are saved in `G.pw`. Keys Z X C. Buttons are `.pw` in `#ctl`; speed and pause moved to the top bar (`#hC`) so the panel stayed the same height. Effects are in `wonders()` and `event()`.
-- They made Normal far easier (mean wave of 24 fixed strategies 34 to 39), so `up` in `DIFF` rose with them and the recharge times are long. Changing one means checking the other.
-- Twists (`TWIST`, `twist(G,n)`, `waveOf(G,n)`): two or three waves in ten come changed and pay half again as much gold, never a boss wave and none before wave 4. They follow from `G.seed`, which is saved. Use `waveOf` for what the player will meet and `waveInfo` for the plain wave.
-- `say(text, seconds, small line)` has a second line under the banner.
-- Deeds (`DEEDS`, `deed()`, `deedOf()`, `deedNow()`, `winDeeds()`) are kept in `wildspark.deeds`. Keep their ids.
-- Score card: `snap()` copies the 3D canvas right after a draw (it is empty at any other time), `paintCard()` makes the picture, `cardOut()` sends, saves or copies. It carries the player link, `LINK`.
-
 ## Conventions
 - Internal keys (`dart`, `stone`, `ember`, `frost`, `gale`, `storm`, `snare`, `hook`, `drum`, `sun`, `grave`, `rot`, `blood`, `crow`, `titan`; `grub`, `skit`...) differ from display names (Archers, Catapult, ... Dragon). Saves use the keys, so rename only the `n:` labels.
-- Each level has its own save and best scores: `save` and `normal` for level 1, `save2` and `normal2` for level 2, `save3` and `normal3` for level 3 (`slot()`, `bkey()`). `wildspark.map` is the last level picked.
+- Each level has its own save and best scores: `save` and `normal` for level 1, `save2` and `normal2` for level 2 (`slot()`, `bkey()`). `wildspark.map` is the last level picked.
 - Saves live in localStorage under `wildspark.save`, `wildspark.best`, `wildspark.mute`, `wildspark.flat` (the game's first name). Changing the prefix wipes saves.
 - Fire and Frost beat each other, Storm and Earth beat each other: 1.5x damage. Same element: 0.6x.
 - `window.claude.hot` code only matters when hosted as a Claude artifact. It is safe elsewhere.
@@ -110,7 +100,7 @@ Dark fantasy tower defense game. One self-contained page, no build step, no depe
 - `sim.js` store runs try path A, path B and a mix of both. Targets apply to all three.
 - The user has said three times that Normal is too easy. Do not soften it unless asked.
 - `DIFF`: enemy health is `hp` for waves 1 to 6, then grows by `up` until wave 18 (`tough()`), so the middle of the game has pressure but an early gamble can still work.
-- Emberwood has `hp` 1.18 and Drownmoor 1.1. Without it, Emberwood was easier than Frostgate. The targets below hold for all three.
+- Emberwood has `hp` 1.18. Without it, it was easier than Frostgate. The targets below hold for both.
 - `search.js`: on Normal a few percent of random strategies win and the best end with about 10 lives. On Hard the best die at the wave 40 boss. On Easy a quarter to a third win.
 - Mixed bot with store: Easy wins with about 5 lives, Normal loses in the low 30s, Hard around 28. `full` bot: Easy just wins, Normal loses around 28, Hard around 21.
 - `rush_sun`, `rush_titan`, `rush_storm`, `rush_blood` + n: build n Archers, then save for the big tower. Use a copy of the bot that upgrades the big tower first. On Normal, 1 or 2 Archers before a Dragon dies by wave 8, 3 by wave 11, 4 gets as far as the mixed bot. 3 or 4 before a Storm Spire can win with lives lost. A Titan behind 4 Archers dies around wave 19 to flyers unless something else covers the air. In the same strategy, Titan and Dragon should reach about the same wave. The World Serpent costs far more and is meant for crowds in the second half: it must not beat a Dragon on bosses or let Hard be won more often. Before its boss penalty and slow `up` it won Hard for half of the best strategies. Since the longer board, 4 Archers before any legend is the least that survives past wave 11.
@@ -122,4 +112,5 @@ Dark fantasy tower defense game. One self-contained page, no build step, no depe
 - Real phone hardware (only phone-sized browser windows). 3D frame rate on real GPUs is unmeasured: tests ran in software rendering.
 
 ## Ideas
-- Boss abilities, a guide for new players, music. The user passed over these three for now.
+- A third level, per-house boss abilities, music.
+- Tried and taken back: hero powers, twisted waves, a third level (Drownmoor), deeds and score cards, all in one update. The user did not like it and asked for the version before. It is commit 35e53e0. Do not bring any of it back unless asked.
