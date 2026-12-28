@@ -1339,7 +1339,32 @@ let amb=null,ambOn=0,pulse=0;
 function drone(){if(amb)return;const g=ac.createGain(),lp=ac.createBiquadFilter(),bp=ac.createBiquadFilter(),n=ac.createBufferSource(),B=ac.createBuffer(1,ac.sampleRate*4,ac.sampleRate),d=B.getChannelData(0),w=ac.createGain(),l=ac.createOscillator(),lg=ac.createGain();g.gain.value=0;lp.type='lowpass';lp.frequency.value=170;for(const f of[41,41.5,61.7]){const o=ac.createOscillator(),q=ac.createGain();o.type='sawtooth';o.frequency.value=f;q.gain.value=.3;o.connect(q).connect(lp);o.start()}
   for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;n.buffer=B;n.loop=true;bp.type='bandpass';bp.frequency.value=330;bp.Q.value=2.2;w.gain.value=.5;l.frequency.value=.09;lg.gain.value=150;l.connect(lg).connect(bp.frequency);l.start();n.connect(bp).connect(w).connect(g);n.start();lp.connect(g);g.connect(ac.destination);amb=g;ambOn=-1;ambient()}
 function ambient(){if(!amb)return;const v=!mute&&playing&&!paused&&!document.hidden?.045:0;if(v!==ambOn){ambOn=v;amb.gain.cancelScheduledValues(ac.currentTime);amb.gain.setTargetAtTime(v,ac.currentTime,.4)}}
-document.addEventListener('visibilitychange',()=>ambient());
+/* music: a slow theme in D minor, written here note by note and played live. mood 0 between waves (harp and strings), 1 in a wave (adds a pulse and low drum), 2 with a boss (faster, darker chords, war drums, a low choir) */
+let music=!store.get('nomusic'),mus=null,musOn=0,musT=0,musBar=0;
+const hz=m=>440*Math.pow(2,(m-69)/12),
+ CHORD=[[[38,57,62,65],[38,57,62,65],[34,58,62,65],[36,55,60,64],[31,55,58,62],[38,57,62,65],[33,57,62,64],[33,57,61,64]],[[38,57,62,65],[39,58,63,67],[38,57,62,65],[34,58,62,65],[31,55,58,62],[39,55,58,63],[33,57,62,64],[33,57,61,67]]],
+ // eighth notes, 0 is a rest
+ AIR=[[74,0,0,77,76,0,72,0, 74,0,0,0,69,0,0,0, 70,0,74,0,77,0,76,74, 72,0,0,0,67,0,0,0, 70,0,0,74,72,0,70,0, 69,0,0,0,65,0,0,0, 64,0,65,0,69,0,0,0, 73,0,0,0,0,0,0,0],
+  [69,0,74,0,0,0,0,0, 77,0,76,0,74,0,0,0, 77,0,0,0,81,0,79,77, 76,0,0,0,72,0,0,0, 79,0,0,77,74,0,70,0, 77,0,0,0,74,0,0,0, 76,0,74,0,73,0,0,0, 69,0,0,0,0,0,0,0]],
+ WAR=[74,0,74,75,74,0,70,0, 75,0,75,77,75,0,70,0, 74,0,77,0,81,0,79,77, 82,0,0,0,77,0,74,0, 79,0,0,77,74,0,70,0, 75,0,0,0,79,0,75,0, 76,0,74,0,76,0,77,0, 73,0,0,0,69,0,0,0];
+// everything goes through one gain, plus a soft echo
+function band(a,out){const g=a.createGain(),d=a.createDelay(1),f=a.createGain(),lp=a.createBiquadFilter(),w=a.createGain(),N=a.createBuffer(1,a.sampleRate*.4|0,a.sampleRate),n=N.getChannelData(0);for(let i=0;i<n.length;i++)n[i]=Math.random()*2-1;d.delayTime.value=.41;f.gain.value=.42;lp.type='lowpass';lp.frequency.value=1900;w.gain.value=.38;g.connect(out);g.connect(d);d.connect(lp).connect(f).connect(d);lp.connect(w).connect(out);const B={a,g,N};for(const[k,c]of[['pad',720],['low',330],['air',2800],['run',850]]){const q=B[k]=a.createBiquadFilter();q.type='lowpass';q.frequency.value=c;q.connect(g)}return B}
+// one note into a shared filter: pad, low, air or run. A filter for every note was too much work for a phone
+function note(b,t,m,len,v,type,to,at=.01,det=0){const a=b.a,o=a.createOscillator(),e=a.createGain();o.type=type;o.frequency.value=hz(m);o.detune.value=det;e.gain.setValueAtTime(.0001,t);e.gain.linearRampToValueAtTime(v,t+at);if(at>.2){e.gain.setValueAtTime(v,Math.max(t+at,t+len-.5));e.gain.linearRampToValueAtTime(.0001,t+len+.7)}else e.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(e).connect(b[to]);o.start(t);o.stop(t+len+(at>.2?.75:.02))}
+function thud(b,t,v,f=95){const a=b.a,o=a.createOscillator(),e=a.createGain(),n=a.createBufferSource(),q=a.createBiquadFilter(),h=a.createGain();o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.42,t+.28);e.gain.setValueAtTime(v,t);e.gain.exponentialRampToValueAtTime(.0001,t+.55);o.connect(e).connect(b.g);o.start(t);o.stop(t+.6);n.buffer=b.N;q.type='bandpass';q.frequency.value=f*4;q.Q.value=.8;h.gain.setValueAtTime(v*.5,t);h.gain.exponentialRampToValueAtTime(.0001,t+.14);n.connect(q).connect(h).connect(b.g);n.start(t);n.stop(t+.2)}
+// one bar at time t. Returns its length
+function bar(b,t,i,mood){const war=mood>1,e=war?.31:.42,L=e*8,c=CHORD[war?1:0][i%8],air=war?WAR:AIR[(i>>3)%2];
+  for(const m of c.slice(1))for(const d of[-6,7])note(b,t,m,L,war?.023:.027,'sawtooth','pad',war?.5:1.1,d);
+  note(b,t,c[0],L,.05,'triangle','low',.25);note(b,t,c[0]+12,L,.05,'sawtooth','low',.3,4);
+  for(let j=0;j<8;j++){const m=air[(i%8)*8+j];if(m&&(mood||(i>>3)%3<2||j%4==0)){const v=war?.12:.10;note(b,t+j*e,m,1.6,v,'triangle','air');note(b,t+j*e,m+12,.8,v*.3,'sine','air');if(war)note(b,t+j*e,m-12,.8,.05,'sawtooth','run')}}
+  if(mood==0)for(let j=0;j<4;j++)note(b,t+(j*2+1)*e,c[1+(j%3)]+(j==3?12:0),1.5,.045,'triangle','air');
+  if(mood>0){for(let j=0;j<(war?16:8);j++){const s=war?e/2:e,m=(j%4==0||!war&&j%2==0?c[0]+12:c[1+j%3]-(war?12:0));note(b,t+j*s,m,s*.9,(war?.05:.05)*(j%4==0?1.4:1),'sawtooth','run',.012)}thud(b,t,war?.26:.16);thud(b,t+4*e,war?.2:.09)}
+  if(war){for(const[j,v]of[[1.5,.11],[3,.15],[5.5,.12],[6,.16],[7,.2],[7.5,.13]])thud(b,t+j*e,v,j>5?120:140);for(const m of[c[1]-12,c[2]])note(b,t,m,L,.035,'square','low',.7,8)}
+  return L}
+function tune(){if(!ac)return;const on=music&&!mute&&playing&&!paused&&!document.hidden;if(!mus){if(!on)return;const g=ac.createGain();g.gain.value=0;g.connect(ac.destination);mus=band(ac,g);mus.v=g}
+  if(on!=musOn){musOn=on;mus.v.gain.cancelScheduledValues(ac.currentTime);mus.v.gain.setTargetAtTime(on?.55:0,ac.currentTime,on?.8:.15)}
+  if(!on||musT-ac.currentTime>.6)return;const mood=G.cr.some(c=>c.k=='boss')||G.q.some(q=>q.w%10==0)?2:busy(G)?1:0;if(musT<ac.currentTime)musT=ac.currentTime+.08;musT+=bar(mus,musT,musBar++,mood)}
+document.addEventListener('visibilitychange',()=>{ambient();tune()});
 const SH={sling:[520,.05,.022,300],pike:[240,.05,.03,420],dart:[410,.06,.03],stone:[82,.24,.09],ember:[170,.16,.05],frost:[660,.14,.022],gale:[290,.12,.04],storm:[900,.11,.025],snare:[140,.13,.07],hook:[340,.18,.045],rot:[150,.2,.05,95],crow:[520,.13,.02,330],titan:[62,.55,.12,30],krak:[70,.5,.07,130]};
 const WCOL=p=>p===0?['#541b22','#a03a3c','#ffb03a']:p===1?['#33502a','#6c9440','#d8ff5a']:['#1c2858','#4a68b8','#ffd24a'];
 /* drawing helpers; light comes from the upper left */
@@ -1571,7 +1596,7 @@ ${s?`<button class="go" data-a="load">Continue, wave ${s.wave+1} on ${DIFF[s.dif
 // the three beasts over the title. Drawn once, then copied
 const crests={};function crest(){for(const c of $('card').querySelectorAll('[data-l]')){const k=c.dataset.l;let f=crests[k];if(!f){f=document.createElement('canvas');f.width=c.width;f.height=c.height;View3.icon(f,k,2,null);crests[k]=f}c.getContext('2d').drawImage(f,0,0)}}
 function shop(){show(`<h2>Blood decrees</h2><p>You have <b>${G.sparks}</b> favor. Earn 1 every second wave and 2 more from each boss wave.</p>${Object.entries(PERK).map(([k,p])=>{const l=P(G,k),m=l>=p.max;return`<div class="it"><div><b>${p.n}</b>${p.max>1&&p.max<99?' '+l+'/'+p.max:''}<small>${p.d}</small></div><button data-buy="${k}" ${m||G.sparks<p.c?'disabled':''}>${m?'Owned':p.c+' favor'}</button></div>`}).join('')}
-<div class="row"><button data-a="auto" aria-pressed="${auto}">Auto-send ${auto?'on':'off'}</button><button data-a="mute">Sound ${mute?'off':'on'}</button><button data-a="flat">${three?'3D':'Flat'} view</button>${three?`<button data-a="gfx">Graphics: ${{auto:'Auto',smooth:'Smoothest',best:'Best looks'}[gfx]}</button>`:''}<button data-a="menu">Menu</button></div><button class="go" data-a="close">Back to the walls</button>`)}
+<div class="row"><button data-a="auto" aria-pressed="${auto}">Auto-send ${auto?'on':'off'}</button><button data-a="mute">Sound ${mute?'off':'on'}</button><button data-a="music" aria-pressed="${music}">Music ${music?'on':'off'}</button><button data-a="flat">${three?'3D':'Flat'} view</button>${three?`<button data-a="gfx">Graphics: ${{auto:'Auto',smooth:'Smoothest',best:'Best looks'}[gfx]}</button>`:''}<button data-a="menu">Menu</button></div><button class="go" data-a="close">Back to the walls</button>`)}
 function paths(){const t=sel,late=!forked(t),c=late?0:upCost(t);show(`<h2>${T[t.k].n}: choose a path</h2><p>${late?'This tower is already past level 3, so its path is free.':'Level 4 costs '+c+' gold. You have '+G.gold+'.'} The choice is permanent.</p>
 ${PATHS[t.k].map((q,i)=>`<div class="it pth"><canvas width="156" height="156"></canvas><div><b>${q.n}</b><small>${q.d}</small></div><button data-path="${i}" ${G.gold<c?'disabled':''}>Choose</button></div>`).join('')}<button data-a="close">Not yet</button>`);
   $('card').querySelectorAll('canvas').forEach((v,i)=>{if(three)View3.icon(v,t.k,4,i);else{const x=v.getContext('2d');x.scale(2.7,2.7);tower(x,t.k,29,40,4,-.7,0,.4,i)}})}
@@ -1586,7 +1611,7 @@ $('ov').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.da
   else if(a=='load'){const g=unpack(saved);begin(g||newGame(diff,MAP))}
   else if(a=='menu'){if(playing&&!busy(G)&&!G.over)keep();playing=false;menu()}
   else if(a=='close'){hide();ui()}
-  else if(a=='auto'){auto=!auto;shop()}else if(a=='flat'){flat=three;store.set('flat',flat);setView();shop()}else if(a=='gfx'){setGfx({auto:'smooth',smooth:'best',best:'auto'}[gfx]);shop()}else if(a=='mute'){mute=!mute;store.set('mute',mute);shop()}};
+  else if(a=='auto'){auto=!auto;shop()}else if(a=='flat'){flat=three;store.set('flat',flat);setView();shop()}else if(a=='gfx'){setGfx({auto:'smooth',smooth:'best',best:'auto'}[gfx]);shop()}else if(a=='mute'){mute=!mute;store.set('mute',mute);shop()}else if(a=='music'){music=!music;store.set('nomusic',!music);shop()}};
 // build menu groups. Keys Q to T open a group, 1 to 5 pick from the open one
 const CATS=[['Weapons','#e0bd74',['sling','dart','pike','stone','gale']],['Magic','#b79bff',['ember','frost','storm']],['Support','#74d3c3',['lamp','snare','loot','hook','drum']],['Death','#f08a94',['grave','rot','blood','crow']],['Legends','#ffb066',['sun','titan','nix','krak','tree','wyrm']]];
 $('bar').innerHTML=`<div id="tabs" role="tablist">${CATS.map(([n,c],i)=>`<button role="tab" data-t="${i}" style="--c:${c}">${n}</button>`).join('')}</div>`+CATS.map(([n,c,ks])=>`<div class="cat${ks.length>5?' five six':ks.length>4?' five':''}" role="tabpanel" aria-label="${n}" style="--c:${c}">${ks.map(k=>`<button data-k="${k}" aria-label="${T[k].n} tower, ${T[k].cost} gold"><canvas width="168" height="168"></canvas><small>${T[k].s||T[k].n}</small><span>${T[k].cost}</span></button>`).join('')}</div>`).join('');const BTN=[...$('bar').querySelectorAll('.cat button')],TABS=[...$('tabs').children],PANES=[...$('bar').querySelectorAll('.cat')];let tab=0;
@@ -1661,7 +1686,7 @@ function glide(on){if(on){const f=Math.max(0,Math.min(1,acc*60)),go=(o,a,b,k)=>{
   else{for(let i=0;i<movers.length;i+=3)movers[i][movers[i+1]]=movers[i+2];movers.length=0}}
 function frame(n){requestAnimationFrame(frame);
   // fast screens (120 Hz and up) draw every second time: steadier, and the device stays cooler
-  if(n-prev<9.5)return;if(prev)pace(n-prev);const dt=Math.min(.05,(n-prev)/1000||0);fdt=dt;prev=n;clock+=dt;ambient();const dying=playing&&!G.over&&G.lives<=7;document.body.classList.toggle('dying',dying);if(dying&&!paused&&$('ov').hidden&&busy(G)&&(pulse-=dt)<0){pulse=1.15;beep(58,.16,.14,'sine',38);setTimeout(()=>beep(50,.2,.1,'sine',34),210)}
+  if(n-prev<9.5)return;if(prev)pace(n-prev);const dt=Math.min(.05,(n-prev)/1000||0);fdt=dt;prev=n;clock+=dt;ambient();tune();const dying=playing&&!G.over&&G.lives<=7;document.body.classList.toggle('dying',dying);if(dying&&!paused&&$('ov').hidden&&busy(G)&&(pulse-=dt)<0){pulse=1.15;beep(58,.16,.14,'sine',38);setTimeout(()=>beep(50,.2,.1,'sine',34),210)}
   if(playing&&!paused&&$('ov').hidden){acc+=dt*speed;while(acc>=1/60){if(acc<2/60)was();step(G,1/60);acc-=1/60}
     for(const t of G.tw){if(t.kick>0)t.kick-=dt*speed;if(t.hkT>0)t.hkT-=dt*speed}events();hud()}
   for(const p of parts){p.t-=dt*speed;p.x+=p.vx*dt;p.y+=p.vy*dt}parts=parts.filter(p=>p.t>0);if(msgT>0)msgT-=dt;if(shake>0)shake-=dt;glide(1);try{draw()}finally{glide(0)}}
