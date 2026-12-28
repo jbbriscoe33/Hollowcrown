@@ -69,7 +69,7 @@ Dark fantasy tower defense game. One self-contained page, no build step, no depe
 - Saves live in localStorage under `wildspark.save`, `wildspark.best`, `wildspark.mute`, `wildspark.flat` (the game's first name). Changing the prefix wipes saves.
 - Fire and Frost beat each other, Storm and Earth beat each other: 1.5x damage. Same element: 0.6x.
 - `window.claude.hot` code only matters when hosted as a Claude artifact. It is safe elsewhere.
-- Enemies come from public folklore: Draugr, Barghests, Redcaps, Dullahans, Banshees, Night Hags, and as bosses the Erlking, Balor and Koschei (`LORDS`, picked per wave by `lord()`, stored as `c.v`, looks only). Use `foeName(n, w)` for text.
+- Enemies come from public folklore: Draugr, Barghests, Redcaps, Dullahans, Banshees, Night Hags, Trolls, Will-o'-the-Wisps, and as bosses the Erlking, Balor and Koschei (`LORDS`, picked per wave by `lord()`, stored as `c.v`, looks only). Use `foeName(n, w)` for text.
 - Names, houses, sigils and art are otherwise original. Keep them that way: nothing taken from Game of Thrones or other franchises.
 
 - Special towers in `T`: `trap` (Trapper, traps live in `G.tr`, not saved), `pull` (Grapnel, each foe is immune for 8 s after a pull, bosses move half as far), `aura` (War Drums, call `auras(G)` after anything that changes towers or range).
@@ -79,6 +79,14 @@ Dark fantasy tower defense game. One self-contained page, no build step, no depe
 - More legends: `nix` (Phoenix, `hunt`: flies out from its nest at `t.bx,t.by` and burns what it passes, `rescue()` is the Rebirth path), `krak` (Kraken, `grip`: `t.gr` lists foes being held and crushed, frost), `tree` (World Tree, `bless`: `auras()` gives every tower `t.bless`/`t.haste`, a life back every 4 waves, only the best one counts). `wyrm` (World Serpent, `surge()`: runs the whole road from the castle to the gate every 13 s and strikes and stuns each foe once, flyers only within `snap` of its head, bosses at half; `t.sg` is the run and is not saved; on Emberwood it takes the busier road, else they take turns; `one:1` in `T` means only one may be built, see `taken()`). Their meshes are ids 77 to 82; `phoenix()` and `tent()` draw the bird and the arms. The Serpent uses `SSEG` 84, `wyrmBody()` along a list of points and `wyrmHead()`; its run is drawn next to the towers in the main draw. The Rebirth bird is blue-white: a pink one was avoided on purpose.
 
 - Night Hags heal foes near them, but nobody more than once in 1.5 s (`c.hl`). Without that cap a pack bunched up by slows or stuns healed 37% a second and wave 37 could not be killed. Do not remove it. Check waves 7, 17, 27 and 37 against their neighbours after balance changes.
+
+- Later enemies: `kind(n)` swaps the waves ending in 6 and 8 from wave 11 on for `troll` (heals .9% a second unless fire hit it in the last 4 s, `c.sear`) and `wisp` (`free`: slows and ice do nothing, stuns do). Keep the troll's healing low, see the hags.
+
+- Boss powers: `BOSS` and `boss(G,c,dt)` in the rules (the 3D view has its own `boss()` that draws them). The Erlking (`v` 0) calls three weak Barghests at most three times, Balor (1) puts the costliest tower within reach to sleep for 4 s (`t.off`, then `t.im` keeps it safe for 16 s), Koschei (2) falls, lies untouchable for 2.4 s (`c.down`) and rises once at 30% health. Boss health went from 7 to 5.8 to pay for this. Every loop over towers that gives an effect must skip `t.off>0`.
+
+- Damage totals: `credit()` adds to `t.dm`, saved. Witchlight, War Drums and World Tree get the part they added to others. `deals(t)` writes it on the title line in `info()`: a line of its own did not fit the phone panel.
+
+- Music: `tune()` runs each frame and plays `bar()` a little ahead, all oscillators, no files. Mood 0 between waves, 1 in a wave, 2 with a boss. Notes go through four shared filters: one filter per note cost twice the work. Off switch in Decrees, `wildspark.nomusic`. Silent when paused, hidden, muted or in the menu.
 
 - Death towers: `grave` (Charnel House: `crypt()` sends up a thrall of its own every 7 s while a ground foe is short of it, without which upgrades did nothing for it; `reap()` raises the dead as thralls in `G.th`, `thralls()` walks them back up the road; a foe is held 2.5 s at most, then immune 6 s; bosses are never held), `rot` (Plague Cauldron: `rot()` stacks to 5, share of max health, cuts healing by a third; blocking it fully decided whole games), `blood` (Blood Altar: drains all in range, `t.so` counts nearby deaths and is saved), `crow` (Gibbet: `far`, whole map range). Thralls and rot are not saved.
 - Sound: `drone()`/`ambient()` is the wind and low hum, silent when muted, paused, in menus or hidden. At 7 lives or fewer `body.dying` adds a red edge and a heartbeat.
@@ -112,5 +120,5 @@ Dark fantasy tower defense game. One self-contained page, no build step, no depe
 - Real phone hardware (only phone-sized browser windows). 3D frame rate on real GPUs is unmeasured: tests ran in software rendering.
 
 ## Ideas
-- A third level, per-house boss abilities, music.
+- A third level, a Bell Tower (support: rings and stuns foes near the castle), tips for a first game.
 - Tried and taken back: hero powers, twisted waves, a third level (Drownmoor), deeds and score cards, all in one update. The user did not like it and asked for the version before. It is commit 35e53e0. Do not bring any of it back unless asked.
